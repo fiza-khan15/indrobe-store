@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Marketplace architecture
+- Keep creator payout details in a separate private table so public storefront reads cannot expose them.
+- Keep administrator roles in a protected role table and verify them server-side; profiles are never a privilege source.
+- Store listing photos privately and serve storefronts with short-lived signed links because public buckets are blocked.
+- Confirm payments on the server and mark an item sold atomically to prevent duplicate orders.
