@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796886267535,
+      "tag": "0000_create_indrobe_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796886303187,
+      "tag": "0001_merge_indrobe_public_access_policies",
+      "breakpoints": true
+    }
+  ]
 }

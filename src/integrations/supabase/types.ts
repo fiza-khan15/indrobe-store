@@ -14,16 +14,339 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      creator_payouts: {
+        Row: {
+          account_holder: string | null
+          account_number: string | null
+          bank_name: string | null
+          creator_id: string
+          ifsc: string | null
+          method: string
+          updated_at: string
+          upi_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_holder?: string | null
+          account_number?: string | null
+          bank_name?: string | null
+          creator_id: string
+          ifsc?: string | null
+          method: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          account_holder?: string | null
+          account_number?: string | null
+          bank_name?: string | null
+          creator_id?: string
+          ifsc?: string | null
+          method?: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_payouts_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creators: {
+        Row: {
+          created_at: string
+          handle: string
+          id: string
+          name: string
+          pickup_pincode: string
+          social_link: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handle: string
+          id?: string
+          name: string
+          pickup_pincode: string
+          social_link?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
+          id?: string
+          name?: string
+          pickup_pincode?: string
+          social_link?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      items: {
+        Row: {
+          checkout_reservation_expires_at: string | null
+          checkout_reservation_token: string | null
+          condition: string
+          created_at: string
+          creator_id: string
+          id: string
+          photos: string[]
+          price_rupees: number
+          size: string
+          status: string
+          title: string
+          updated_at: string
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_reservation_expires_at?: string | null
+          checkout_reservation_token?: string | null
+          condition: string
+          created_at?: string
+          creator_id: string
+          id?: string
+          photos?: string[]
+          price_rupees: number
+          size: string
+          status?: string
+          title: string
+          updated_at?: string
+          weight_kg?: number
+        }
+        Update: {
+          checkout_reservation_expires_at?: string | null
+          checkout_reservation_token?: string | null
+          condition?: string
+          created_at?: string
+          creator_id?: string
+          id?: string
+          photos?: string[]
+          price_rupees?: number
+          size?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "items_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          buyer_address: string
+          buyer_name: string
+          buyer_phone: string
+          commission_amount: number
+          created_at: string
+          creator_payout: number
+          delivery_pincode: string
+          estimated_delivery: string | null
+          id: string
+          item_amount: number
+          item_id: string
+          order_status: string | null
+          payment_status: string
+          payout_status: string
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
+          razorpay_refund_id: string | null
+          receipt_token_hash: string
+          reservation_token: string
+          shipping_courier: string | null
+          shipping_fee: number
+          shipping_source: string
+          total_amount: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_address: string
+          buyer_name: string
+          buyer_phone: string
+          commission_amount: number
+          created_at?: string
+          creator_payout: number
+          delivery_pincode: string
+          estimated_delivery?: string | null
+          id?: string
+          item_amount: number
+          item_id: string
+          order_status?: string | null
+          payment_status?: string
+          payout_status?: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_refund_id?: string | null
+          receipt_token_hash: string
+          reservation_token: string
+          shipping_courier?: string | null
+          shipping_fee: number
+          shipping_source: string
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_address?: string
+          buyer_name?: string
+          buyer_phone?: string
+          commission_amount?: number
+          created_at?: string
+          creator_payout?: number
+          delivery_pincode?: string
+          estimated_delivery?: string | null
+          id?: string
+          item_amount?: number
+          item_id?: string
+          order_status?: string | null
+          payment_status?: string
+          payout_status?: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_refund_id?: string | null
+          receipt_token_hash?: string
+          reservation_token?: string
+          shipping_courier?: string | null
+          shipping_fee?: number
+          shipping_source?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_paid_order: {
+        Args: { p_order_id: string; p_payment_id: string }
+        Returns: boolean
+      }
+      create_guest_checkout_order: {
+        Args: {
+          p_buyer_address: string
+          p_buyer_name: string
+          p_buyer_phone: string
+          p_delivery_pincode: string
+          p_estimated_delivery: string
+          p_item_id: string
+          p_receipt_token_hash: string
+          p_reservation_token: string
+          p_shipping_courier: string
+          p_shipping_fee: number
+          p_shipping_source: string
+        }
+        Returns: {
+          commission_amount: number
+          creator_name: string
+          creator_payout: number
+          item_photos: string[]
+          item_price: number
+          item_title: string
+          order_id: string
+          shipping_fee: number
+          total_amount: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      release_unpaid_checkout: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      set_order_refunded: {
+        Args: { p_order_id: string; p_refund_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +473,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
