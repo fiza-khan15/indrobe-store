@@ -1,5 +1,5 @@
-# Open tasks
+# Current tasks
 
-- Add the supplied account email to the protected administrator allowlist and verify the first admin sign-in.
-- Collect Shiprocket API-user credentials securely, then wire live shipping quotes; unserviceable pincodes block checkout and API failures use ₹80.
-- Configure Razorpay's test webhook after the app exposes its callback URL.
+- [x] Create the seven approved UI-only pages with sample content and navigation.
+- [x] Check every page on desktop and mobile.
+- [ ] Await the owner's UI review before connecting saving, accounts, shipping, or payments.

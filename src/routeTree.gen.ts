@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as CheckoutDemoRouteImport } from './routes/checkout.demo'
+import { Route as ConfirmDemoRouteImport } from './routes/confirm.demo'
+import { Route as ItemDemoRouteImport } from './routes/item.demo'
+import { Route as ListingsNewRouteImport } from './routes/listings.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutDemoRoute = CheckoutDemoRouteImport.update({
+  id: '/checkout/demo',
+  path: '/checkout/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmDemoRoute = ConfirmDemoRouteImport.update({
+  id: '/confirm/demo',
+  path: '/confirm/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemDemoRoute = ItemDemoRouteImport.update({
+  id: '/item/demo',
+  path: '/item/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListingsNewRoute = ListingsNewRouteImport.update({
+  id: '/listings/new',
+  path: '/listings/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/demo': typeof ItemDemoRoute
+  '/listings/new': typeof ListingsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/demo': typeof ItemDemoRoute
+  '/listings/new': typeof ListingsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/demo': typeof ItemDemoRoute
+  '/listings/new': typeof ListingsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/profile'
+    | '/admin/orders'
+    | '/checkout/demo'
+    | '/confirm/demo'
+    | '/item/demo'
+    | '/listings/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/profile'
+    | '/admin/orders'
+    | '/checkout/demo'
+    | '/confirm/demo'
+    | '/item/demo'
+    | '/listings/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/profile'
+    | '/admin/orders'
+    | '/checkout/demo'
+    | '/confirm/demo'
+    | '/item/demo'
+    | '/listings/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProfileRoute: typeof ProfileRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
+  CheckoutDemoRoute: typeof CheckoutDemoRoute
+  ConfirmDemoRoute: typeof ConfirmDemoRoute
+  ItemDemoRoute: typeof ItemDemoRoute
+  ListingsNewRoute: typeof ListingsNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/demo': {
+      id: '/checkout/demo'
+      path: '/checkout/demo'
+      fullPath: '/checkout/demo'
+      preLoaderRoute: typeof CheckoutDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirm/demo': {
+      id: '/confirm/demo'
+      path: '/confirm/demo'
+      fullPath: '/confirm/demo'
+      preLoaderRoute: typeof ConfirmDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item/demo': {
+      id: '/item/demo'
+      path: '/item/demo'
+      fullPath: '/item/demo'
+      preLoaderRoute: typeof ItemDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listings/new': {
+      id: '/listings/new'
+      path: '/listings/new'
+      fullPath: '/listings/new'
+      preLoaderRoute: typeof ListingsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProfileRoute: ProfileRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
+  CheckoutDemoRoute: CheckoutDemoRoute,
+  ConfirmDemoRoute: ConfirmDemoRoute,
+  ItemDemoRoute: ItemDemoRoute,
+  ListingsNewRoute: ListingsNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

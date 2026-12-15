@@ -15,3 +15,10 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe('UI preview pages', () => {
+  it.each(['/listings/new', '/profile', '/item/demo', '/checkout/demo', '/confirm/demo', '/admin/orders'])('matches the agreed page %s', (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+});

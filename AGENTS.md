@@ -34,3 +34,7 @@ use the editor.
 - Keep administrator roles in a protected role table and verify them server-side; profiles are never a privilege source.
 - Store listing photos privately and serve storefronts with short-lived signed links because public buckets are blocked.
 - Confirm payments on the server and mark an item sold atomically to prevent duplicate orders.
+
+## UI preview structure
+- Keep the seven UI-only routes separate and shared page presentation in src/components/indrobe.tsx; no live account, order, shipping, or payment calls until UI approval.
+- Use src/styles.css semantic tokens for the warm editorial design and label all sample transactions clearly, so the preview cannot be mistaken for a live marketplace.

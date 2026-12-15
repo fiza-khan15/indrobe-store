@@ -1,23 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+import { createFileRoute } from '@tanstack/react-router';
+import { HomePage } from '@/components/indrobe';
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [{title:'Indrobe — A new chapter for your closet'}, {name:'description',content:'Give your favourite pieces a second life with Indrobe.'},{property:'og:title',content:'Indrobe — A new chapter for your closet'},{property:'og:description',content:'Give your favourite pieces a second life with Indrobe.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}] }),
+  component: HomePage,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
