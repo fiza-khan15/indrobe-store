@@ -36,5 +36,7 @@ use the editor.
 - Confirm payments on the server and mark an item sold atomically to prevent duplicate orders.
 
 ## UI preview structure
-- Keep the seven UI-only routes separate and shared page presentation in src/components/indrobe.tsx; no live account, order, shipping, or payment calls until UI approval.
+- Keep UI-only routes separate and shared page presentation in src/components/indrobe.tsx; no live account, order, shipping, or payment calls until UI approval.
 - Use src/styles.css semantic tokens for the warm editorial design and label all sample transactions clearly, so the preview cannot be mistaken for a live marketplace.
+
+- Keep profile preview entries in React context across navigation, never persistent storage, so the UI review does not create real accounts.

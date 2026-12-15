@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as AccountBuyerRouteImport } from './routes/account.buyer'
+import { Route as AccountCreatorRouteImport } from './routes/account.creator'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as CheckoutDemoRouteImport } from './routes/checkout.demo'
 import { Route as ConfirmDemoRouteImport } from './routes/confirm.demo'
 import { Route as ItemDemoRouteImport } from './routes/item.demo'
 import { Route as ListingsNewRouteImport } from './routes/listings.new'
+import { Route as ProfileBuyerRouteImport } from './routes/profile_.buyer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,6 +28,16 @@ const IndexRoute = IndexRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountBuyerRoute = AccountBuyerRouteImport.update({
+  id: '/account/buyer',
+  path: '/account/buyer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountCreatorRoute = AccountCreatorRouteImport.update({
+  id: '/account/creator',
+  path: '/account/creator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
@@ -52,73 +65,99 @@ const ListingsNewRoute = ListingsNewRouteImport.update({
   path: '/listings/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileBuyerRoute = ProfileBuyerRouteImport.update({
+  id: '/profile_/buyer',
+  path: '/profile/buyer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/profile': typeof ProfileRoute
+  '/account/buyer': typeof AccountBuyerRoute
+  '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
+  '/profile/buyer': typeof ProfileBuyerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/profile': typeof ProfileRoute
+  '/account/buyer': typeof AccountBuyerRoute
+  '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
+  '/profile/buyer': typeof ProfileBuyerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/profile': typeof ProfileRoute
+  '/account/buyer': typeof AccountBuyerRoute
+  '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
+  '/profile_/buyer': typeof ProfileBuyerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/profile'
+    | '/account/buyer'
+    | '/account/creator'
     | '/admin/orders'
     | '/checkout/demo'
     | '/confirm/demo'
     | '/item/demo'
     | '/listings/new'
+    | '/profile/buyer'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/profile'
+    | '/account/buyer'
+    | '/account/creator'
     | '/admin/orders'
     | '/checkout/demo'
     | '/confirm/demo'
     | '/item/demo'
     | '/listings/new'
+    | '/profile/buyer'
   id:
     | '__root__'
     | '/'
     | '/profile'
+    | '/account/buyer'
+    | '/account/creator'
     | '/admin/orders'
     | '/checkout/demo'
     | '/confirm/demo'
     | '/item/demo'
     | '/listings/new'
+    | '/profile_/buyer'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProfileRoute: typeof ProfileRoute
+  AccountBuyerRoute: typeof AccountBuyerRoute
+  AccountCreatorRoute: typeof AccountCreatorRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   CheckoutDemoRoute: typeof CheckoutDemoRoute
   ConfirmDemoRoute: typeof ConfirmDemoRoute
   ItemDemoRoute: typeof ItemDemoRoute
   ListingsNewRoute: typeof ListingsNewRoute
+  ProfileBuyerRoute: typeof ProfileBuyerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -135,6 +174,20 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/buyer': {
+      id: '/account/buyer'
+      path: '/account/buyer'
+      fullPath: '/account/buyer'
+      preLoaderRoute: typeof AccountBuyerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/creator': {
+      id: '/account/creator'
+      path: '/account/creator'
+      fullPath: '/account/creator'
+      preLoaderRoute: typeof AccountCreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/orders': {
@@ -172,17 +225,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile_/buyer': {
+      id: '/profile_/buyer'
+      path: '/profile/buyer'
+      fullPath: '/profile/buyer'
+      preLoaderRoute: typeof ProfileBuyerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProfileRoute: ProfileRoute,
+  AccountBuyerRoute: AccountBuyerRoute,
+  AccountCreatorRoute: AccountCreatorRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   CheckoutDemoRoute: CheckoutDemoRoute,
   ConfirmDemoRoute: ConfirmDemoRoute,
   ItemDemoRoute: ItemDemoRoute,
   ListingsNewRoute: ListingsNewRoute,
+  ProfileBuyerRoute: ProfileBuyerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
