@@ -252,25 +252,42 @@ export type Database = {
       }
       profiles: {
         Row: {
+          buyer_details: Json | null
           created_at: string
+          creator_details: Json | null
+          creator_id: string | null
           display_name: string | null
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          buyer_details?: Json | null
           created_at?: string
+          creator_details?: Json | null
+          creator_id?: string | null
           display_name?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          buyer_details?: Json | null
           created_at?: string
+          creator_details?: Json | null
+          creator_id?: string | null
           display_name?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -339,6 +356,10 @@ export type Database = {
       release_unpaid_checkout: {
         Args: { p_order_id: string }
         Returns: boolean
+      }
+      save_own_profile: {
+        Args: { p_details: Json; p_kind: string; p_payout?: Json }
+        Returns: undefined
       }
       set_order_refunded: {
         Args: { p_order_id: string; p_refund_id: string }
