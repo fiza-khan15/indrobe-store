@@ -29,6 +29,13 @@
       "when": 1797413973008,
       "tag": "0003_connect_private_creator_buyer_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797414243205,
+      "tag": "0004_support_instagram_handles_on_creator_profiles",
+      "breakpoints": true
     }
   ]
 }
