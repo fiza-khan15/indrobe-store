@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export type ProfileKind = 'creator' | 'buyer';
 export type ProfileDetails = Record<string, string>;
+export const creatorSignupHandleSchema = z.string().trim().regex(/^@?[a-zA-Z0-9._]{1,30}$/, 'Enter your Instagram handle (up to 30 letters, numbers, dots or underscores).').transform(value => value.replace(/^@/, '').toLowerCase());
 const text = z.string().trim().min(1).max(120);
 export const profileSchema = z.object({
   kind: z.enum(['creator', 'buyer']),

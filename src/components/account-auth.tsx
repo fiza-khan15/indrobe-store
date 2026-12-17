@@ -6,11 +6,11 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { getOwnProfiles, saveOwnProfile } from '@/lib/profiles.functions';
-import { profileSchema, type ProfileKind, type ProfileDetails } from '@/lib/profiles';
+import { creatorSignupHandleSchema, profileSchema, type ProfileKind, type ProfileDetails } from '@/lib/profiles';
 import { PreviewProfilePage, PreviewAccountPage, PageTitle } from './indrobe';
 export const AccountAuthContext = createContext<{ user: User | null; ready: boolean }>({ user: null, ready: false });
 export const useAccountAuth = () => useContext(AccountAuthContext);
-export function SignInPage() {
+export function SignInPage({ kind = 'creator' }: { kind?: ProfileKind }) {
   const { user, ready } = useAccountAuth();
   const [signup, setSignup] = useState(false);
   const [message, setMessage] = useState('');
@@ -21,30 +21,34 @@ export function SignInPage() {
     e.preventDefault(); setBusy(true); setMessage(''); const form = new FormData(e.currentTarget);
     try {
       const email = String(form.get('email')); const password = String(form.get('password'));
-      const result = signup ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } }) : await supabase.auth.signInWithPassword({ email, password });
+      const handle = signup && kind === 'creator' ? creatorSignupHandleSchema.safeParse(String(form.get('instagram_handle') ?? '')) : null;
+      if (handle && !handle.success) { setMessage(handle.error.issues[0]?.message ?? 'Enter your Instagram handle.'); return; }
+      const result = signup ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, ...(handle?.success ? { data: { instagram_handle: handle.data } } : {}) } }) : await supabase.auth.signInWithPassword({ email, password });
       if (result.error) setMessage(result.error.message);
       else if (signup && !result.data.session) setMessage('Check your email to confirm your account, then sign in.');
     } catch { setMessage('Sign-in is unavailable. Please try again.'); } finally { setBusy(false); }
-  }}><label className="field"><span>Email</span><input name="email" type="email" required autoComplete="email"/></label><label className="field spaced"><span>Password</span><input name="password" type="password" minLength={8} required autoComplete={signup ? 'new-password' : 'current-password'}/></label><div className="form-actions"><button className="button" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button><button className="text-link" type="button" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Already have an account? Sign in' : 'Create an account'}</button></div><div className="form-actions">{(['google','lovable'] as const).map(provider => <button className="outline-button" key={provider} type="button" disabled={busy} onClick={async () => { setBusy(true); try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) setMessage('Sign-in could not be completed. Please try again.'); } catch { setMessage('Sign-in could not be completed. Please try again.'); } finally { setBusy(false); } }}>Continue with {provider === 'google' ? 'Google' : 'Lovable'}</button>)}</div>{message && <p role="status" className="notice">{message}</p>}</form></main>;
+  }}><label className="field"><span>Email</span><input name="email" type="email" required autoComplete="email"/></label><label className="field spaced"><span>Password</span><input name="password" type="password" minLength={8} required autoComplete={signup ? 'new-password' : 'current-password'}/></label>{signup && kind === 'creator' && <label className="field spaced"><span>Instagram handle</span><input name="instagram_handle" required maxLength={31} pattern="@?[a-zA-Z0-9._]{1,30}" placeholder="@yourhandle" autoComplete="off"/></label>}<div className="form-actions"><button className="button" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button><button className="text-link" type="button" onClick={() => { setSignup(!signup); setMessage(''); }}>{signup ? 'Already have an account? Sign in' : 'Create an account'}</button></div><div className="form-actions">{(['google','lovable'] as const).map(provider => <button className="outline-button" key={provider} type="button" disabled={busy} onClick={async () => { setBusy(true); try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) setMessage('Sign-in could not be completed. Please try again.'); } catch { setMessage('Sign-in could not be completed. Please try again.'); } finally { setBusy(false); } }}>Continue with {provider === 'google' ? 'Google' : 'Lovable'}</button>)}</div>{message && <p role="status" className="notice">{message}</p>}</form></main>;
 }
-function RequireAccount({ children }: { children: ReactNode }) {
+function RequireAccount({ children, kind }: { children: ReactNode; kind: ProfileKind }) {
   const { user, ready } = useAccountAuth();
   if (!ready) return <main className="page-container"><p role="status">Loading your account…</p></main>;
-  if (!user) return <SignInPage/>;
+  if (!user) return <SignInPage kind={kind}/>;
   return children;
 }
-export function ConnectedProfilePage({ kind = 'creator' }: { kind?: ProfileKind }) { return <RequireAccount><ProfileEditor kind={kind}/></RequireAccount>; }
-export function ConnectedAccountPage({ kind }: { kind: ProfileKind }) { return <RequireAccount><AccountViewer kind={kind}/></RequireAccount>; }
+export function ConnectedProfilePage({ kind = 'creator' }: { kind?: ProfileKind }) { return <RequireAccount kind={kind}><ProfileEditor kind={kind}/></RequireAccount>; }
+export function ConnectedAccountPage({ kind }: { kind: ProfileKind }) { return <RequireAccount kind={kind}><AccountViewer kind={kind}/></RequireAccount>; }
 function useProfiles() {
   const { user } = useAccountAuth(); const fetchProfiles = useServerFn(getOwnProfiles);
   return useQuery({ queryKey: ['own-profiles', user?.id], queryFn: () => fetchProfiles(), enabled: !!user, retry: false });
 }
 function ProfileEditor({ kind }: { kind: ProfileKind }) {
+  const { user } = useAccountAuth();
   const query = useProfiles(); const save = useServerFn(saveOwnProfile); const client = useQueryClient(); const navigate = useNavigate(); const [validation, setValidation] = useState('');
   const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['own-profiles'] }); await navigate({ to: kind === 'creator' ? '/account/creator' : '/account/buyer' }); } });
   if (query.isPending) return <main className="page-container"><p role="status">Loading your profile…</p></main>;
   if (query.isError) return <ProfileError message={query.error.message} retry={() => void query.refetch()}/>;
-  return <PreviewProfilePage key={kind} kind={kind} savedDetails={query.data[kind] ?? {}} live onSave={(values: ProfileDetails) => {
+  const signupHandle = creatorSignupHandleSchema.safeParse(user?.user_metadata['instagram_handle']);
+  return <PreviewProfilePage key={kind} kind={kind} savedDetails={query.data[kind] ?? (kind === 'creator' && signupHandle.success ? { 'Instagram handle (required)': signupHandle.data } : {})} live onSave={(values: ProfileDetails) => {
     const parsed = profileSchema.safeParse({ kind, details: values, ...(kind === 'creator' ? { payout: values } : {}) });
     if (!parsed.success) { setValidation(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
     setValidation(''); mutation.mutate({ data: parsed.data });
