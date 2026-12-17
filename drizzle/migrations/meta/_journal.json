@@ -36,6 +36,13 @@
       "when": 1797414243205,
       "tag": "0004_support_instagram_handles_on_creator_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797500332623,
+      "tag": "0005_connect_creator_listing_uploads",
+      "breakpoints": true
     }
   ]
 }

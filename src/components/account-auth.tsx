@@ -8,6 +8,7 @@ import { lovable } from '@/integrations/lovable';
 import { getOwnProfiles, saveOwnProfile } from '@/lib/profiles.functions';
 import { creatorSignupHandleSchema, profileSchema, type ProfileKind, type ProfileDetails } from '@/lib/profiles';
 import { PreviewProfilePage, PreviewAccountPage, PageTitle } from './indrobe';
+import { OwnCloset } from './listings';
 export const AccountAuthContext = createContext<{ user: User | null; ready: boolean }>({ user: null, ready: false });
 export const useAccountAuth = () => useContext(AccountAuthContext);
 export function SignInPage({ kind = 'creator' }: { kind?: ProfileKind }) {
@@ -60,7 +61,7 @@ function AccountViewer({ kind }: { kind: ProfileKind }) {
   if (query.isError) return <ProfileError message={query.error.message} retry={() => void query.refetch()}/>;
   const details = query.data[kind];
   if (!details) return <main className="page-container"><PageTitle label={kind === 'creator' ? 'CREATOR ACCOUNT' : 'BUYER ACCOUNT'} title="Your profile starts here." subtitle="You have not saved this profile yet."/><Link className="button" to={kind === 'creator' ? '/profile' : '/profile/buyer'}>Create {kind} profile</Link><nav className="account-switch"><Link to="/account/creator">Creator account</Link><Link to="/account/buyer">Buyer account</Link></nav></main>;
-  return <><PreviewAccountPage kind={kind} savedDetails={details} live/>{query.data.isAdmin && <p className="page-container">Administrator access verified for your account.</p>}</>;
+  return <><PreviewAccountPage kind={kind} savedDetails={details} live {...(kind === 'creator' ? { closet: <OwnCloset/> } : {})}/>{query.data.isAdmin && <p className="page-container">Administrator access verified for your account.</p>}</>;
 }
 function ProfileError({ message, retry }: { message: string; retry: () => void }) { return <main className="page-container"><p role="alert">{message}</p><button className="button" onClick={retry}>Try again</button></main>; }
 export function SignOutButton() {

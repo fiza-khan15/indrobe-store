@@ -110,13 +110,16 @@ export type Database = {
           condition: string
           created_at: string
           creator_id: string
+          description: string
           id: string
+          personal_note: string
           photos: string[]
           price_rupees: number
           size: string
           status: string
           title: string
           updated_at: string
+          video_path: string | null
           weight_kg: number
         }
         ComputedFields: never
@@ -126,13 +129,16 @@ export type Database = {
           condition: string
           created_at?: string
           creator_id: string
+          description?: string
           id?: string
+          personal_note?: string
           photos?: string[]
           price_rupees: number
           size: string
           status?: string
           title: string
           updated_at?: string
+          video_path?: string | null
           weight_kg?: number
         }
         Update: {
@@ -141,13 +147,16 @@ export type Database = {
           condition?: string
           created_at?: string
           creator_id?: string
+          description?: string
           id?: string
+          personal_note?: string
           photos?: string[]
           price_rupees?: number
           size?: string
           status?: string
           title?: string
           updated_at?: string
+          video_path?: string | null
           weight_kg?: number
         }
         Relationships: [
@@ -356,6 +365,21 @@ export type Database = {
       release_unpaid_checkout: {
         Args: { p_order_id: string }
         Returns: boolean
+      }
+      save_own_listing: {
+        Args: {
+          p_condition: string
+          p_description: string
+          p_id: string
+          p_note: string
+          p_photos: string[]
+          p_price: number
+          p_size: string
+          p_title: string
+          p_video?: string
+          p_weight: number
+        }
+        Returns: string
       }
       save_own_profile: {
         Args: { p_details: Json; p_kind: string; p_payout?: Json }
