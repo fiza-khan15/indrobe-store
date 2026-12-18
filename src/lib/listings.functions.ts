@@ -21,7 +21,7 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
     const paths = [...item.photos, ...(item.video_path ? [item.video_path] : [])];
     const signed = paths.length ? await context.supabase.storage.from('creator-listing-photos').createSignedUrls(paths, 900) : null;
     if (signed?.error || signed?.data.some(file => !file.signedUrl)) throw new Error('Your listing photos could not be loaded. Please try again.');
-    return { ...item, photoUrls: (signed?.data ?? []).slice(0, item.photos.length).map(file => file.signedUrl), videoUrl: item.video_path ? signed?.data.at(-1)?.signedUrl ?? null : null };
+    return { ...item, photoUrls: (signed?.data ?? []).slice(0, item.photos.length).map(file => file.signedUrl ?? ''), videoUrl: item.video_path ? signed?.data.at(-1)?.signedUrl ?? null : null };
   }));
   return { items, next: result.data.length === 24 ? result.data.at(-1)?.id ?? null : null };
 });
