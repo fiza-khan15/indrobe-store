@@ -43,6 +43,13 @@
       "when": 1797500332623,
       "tag": "0005_connect_creator_listing_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797587005219,
+      "tag": "0006_private_creator_accounts_public_items_only",
+      "breakpoints": true
     }
   ]
 }

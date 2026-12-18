@@ -15,8 +15,10 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as AccountBuyerRouteImport } from './routes/account.buyer'
 import { Route as AccountCreatorRouteImport } from './routes/account.creator'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as CheckoutItemIdRouteImport } from './routes/checkout.$itemId'
 import { Route as CheckoutDemoRouteImport } from './routes/checkout.demo'
 import { Route as ConfirmDemoRouteImport } from './routes/confirm.demo'
+import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as ItemDemoRouteImport } from './routes/item.demo'
 import { Route as ListingsNewRouteImport } from './routes/listings.new'
 import { Route as ProfileBuyerRouteImport } from './routes/profile_.buyer'
@@ -51,6 +53,11 @@ const AdminOrdersRoute = AdminOrdersRouteImport.update({
   path: '/admin/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutItemIdRoute = CheckoutItemIdRouteImport.update({
+  id: '/checkout/$itemId',
+  path: '/checkout/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutDemoRoute = CheckoutDemoRouteImport.update({
   id: '/checkout/demo',
   path: '/checkout/demo',
@@ -59,6 +66,11 @@ const CheckoutDemoRoute = CheckoutDemoRouteImport.update({
 const ConfirmDemoRoute = ConfirmDemoRouteImport.update({
   id: '/confirm/demo',
   path: '/confirm/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemItemIdRoute = ItemItemIdRouteImport.update({
+  id: '/item/$itemId',
+  path: '/item/$itemId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemDemoRoute = ItemDemoRouteImport.update({
@@ -84,8 +96,10 @@ export interface FileRoutesByFullPath {
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile/buyer': typeof ProfileBuyerRoute
@@ -97,8 +111,10 @@ export interface FileRoutesByTo {
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile/buyer': typeof ProfileBuyerRoute
@@ -111,8 +127,10 @@ export interface FileRoutesById {
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
   '/confirm/demo': typeof ConfirmDemoRoute
+  '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile_/buyer': typeof ProfileBuyerRoute
@@ -126,8 +144,10 @@ export interface FileRouteTypes {
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
+    | '/checkout/$itemId'
     | '/checkout/demo'
     | '/confirm/demo'
+    | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile/buyer'
@@ -139,8 +159,10 @@ export interface FileRouteTypes {
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
+    | '/checkout/$itemId'
     | '/checkout/demo'
     | '/confirm/demo'
+    | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile/buyer'
@@ -152,8 +174,10 @@ export interface FileRouteTypes {
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
+    | '/checkout/$itemId'
     | '/checkout/demo'
     | '/confirm/demo'
+    | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile_/buyer'
@@ -166,8 +190,10 @@ export interface RootRouteChildren {
   AccountBuyerRoute: typeof AccountBuyerRoute
   AccountCreatorRoute: typeof AccountCreatorRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
+  CheckoutItemIdRoute: typeof CheckoutItemIdRoute
   CheckoutDemoRoute: typeof CheckoutDemoRoute
   ConfirmDemoRoute: typeof ConfirmDemoRoute
+  ItemItemIdRoute: typeof ItemItemIdRoute
   ItemDemoRoute: typeof ItemDemoRoute
   ListingsNewRoute: typeof ListingsNewRoute
   ProfileBuyerRoute: typeof ProfileBuyerRoute
@@ -217,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/$itemId': {
+      id: '/checkout/$itemId'
+      path: '/checkout/$itemId'
+      fullPath: '/checkout/$itemId'
+      preLoaderRoute: typeof CheckoutItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/demo': {
       id: '/checkout/demo'
       path: '/checkout/demo'
@@ -229,6 +262,13 @@ declare module '@tanstack/react-router' {
       path: '/confirm/demo'
       fullPath: '/confirm/demo'
       preLoaderRoute: typeof ConfirmDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item/$itemId': {
+      id: '/item/$itemId'
+      path: '/item/$itemId'
+      fullPath: '/item/$itemId'
+      preLoaderRoute: typeof ItemItemIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/item/demo': {
@@ -262,8 +302,10 @@ const rootRouteChildren: RootRouteChildren = {
   AccountBuyerRoute: AccountBuyerRoute,
   AccountCreatorRoute: AccountCreatorRoute,
   AdminOrdersRoute: AdminOrdersRoute,
+  CheckoutItemIdRoute: CheckoutItemIdRoute,
   CheckoutDemoRoute: CheckoutDemoRoute,
   ConfirmDemoRoute: ConfirmDemoRoute,
+  ItemItemIdRoute: ItemItemIdRoute,
   ItemDemoRoute: ItemDemoRoute,
   ListingsNewRoute: ListingsNewRoute,
   ProfileBuyerRoute: ProfileBuyerRoute,

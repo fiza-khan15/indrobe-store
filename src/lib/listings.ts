@@ -19,3 +19,11 @@ export const listingDetailsSchema = z.object({
   note: z.string().trim().max(3000).default(''),
 });
 export const saveListingSchema = listingDetailsSchema.extend({ id: z.uuid(), photos: z.array(z.string().min(1).max(500)).min(3).max(6).refine(paths => new Set(paths).size === paths.length, 'Use distinct photos.'), video: z.string().min(1).max(500).nullable().default(null) });
+
+// Public responses deliberately omit creator linkage, storage paths and reservations.
+export function publicItemDetails(item: { id: string; title: string; description: string; size: string; condition: string; price_rupees: number; personal_note: string; status: string }, photoUrls: string[], videoUrl: string | null) {
+  if (item.status !== 'available' && item.status !== 'sold') return null;
+  return { id: item.id, title: item.title, description: item.description, size: item.size, condition: item.condition, price: Number(item.price_rupees), note: item.personal_note, status: item.status, photoUrls, videoUrl };
+}
+export type PublicItem = NonNullable<ReturnType<typeof publicItemDetails>>;
+export function canBuyItem(item: Pick<PublicItem, 'status'>) { return item.status === 'available'; }

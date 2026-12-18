@@ -1,7 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { saveListingSchema } from './listings';
+import { publicItemDetails, saveListingSchema } from './listings';
+import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 
 export const saveOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => saveListingSchema.parse(input)).handler(async ({ context, data }) => {
   const { data: id, error } = await context.supabase.rpc('save_own_listing', { p_id: data.id, p_title: data.title, p_description: data.description, p_size: data.size, p_condition: data.condition, p_price: data.price, p_weight: data.weight, p_photos: data.photos, p_note: data.note, ...(data.video ? { p_video: data.video } : {}) });
@@ -25,3 +27,37 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
   }));
   return { items, next: result.data.length === 24 ? result.data.at(-1)?.id ?? null : null };
 });
+
+export const getPublicItem = createServerFn({ method: 'GET' })
+  .inputValidator(input => z.object({ id: z.string().max(100) }).parse(input))
+  .handler(async ({ data }) => {
+    if (!z.uuid().safeParse(data.id).success) return null;
+    const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+    const url = process.env['SUPABASE_URL'];
+    if (!key || !url) throw new Error('This item could not be loaded. Please try again.');
+    const publicClient = createClient<Database>(url, key, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+        headers.set('apikey', key);
+        return fetch(input, { ...init, headers });
+      } },
+    });
+    const result = await publicClient.from('items')
+      .select('id,title,description,size,condition,price_rupees,personal_note,status,photos,video_path')
+      .eq('id', data.id).in('status', ['available', 'sold']).maybeSingle();
+    if (result.error) throw new Error('This item could not be loaded. Please try again.');
+    if (!result.data) return null;
+    const item = result.data;
+    const paths = [...item.photos, ...(item.video_path ? [item.video_path] : [])];
+    // Privileged access is restricted to media referenced by this verified public item.
+    // No caller-supplied storage path can be signed, and the bucket remains private.
+    if (!paths.length || paths.some(path => path.split('/')[1] !== item.id)) throw new Error('This item’s photos could not be loaded. Please try again.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const signed = await supabaseAdmin.storage.from('creator-listing-photos').createSignedUrls(paths, 900);
+    if (signed.error || signed.data.some(file => !file.signedUrl)) throw new Error('This item’s photos could not be loaded. Please try again.');
+    const browserUrl = import.meta.env.VITE_SUPABASE_URL;
+    const mediaUrls = signed.data.map(file => browserUrl ? file.signedUrl.replace(url, browserUrl) : file.signedUrl);
+    return publicItemDetails(item, mediaUrls.slice(0, item.photos.length), item.video_path ? mediaUrls.at(-1) ?? null : null);
+  });
