@@ -57,7 +57,10 @@ export const getPublicItem = createServerFn({ method: 'GET' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const signed = await supabaseAdmin.storage.from('creator-listing-photos').createSignedUrls(paths, 900);
     if (signed.error || signed.data.some(file => !file.signedUrl)) throw new Error('This item’s photos could not be loaded. Please try again.');
-    const browserUrl = import.meta.env.VITE_SUPABASE_URL;
-    const mediaUrls = signed.data.map(file => browserUrl ? file.signedUrl.replace(url, browserUrl) : file.signedUrl);
+    const browserUrl = import.meta.env['VITE_SUPABASE_URL'];
+    const mediaUrls = signed.data.map(file => {
+      if (!file.signedUrl) throw new Error('This item’s photos could not be loaded. Please try again.');
+      return browserUrl ? file.signedUrl.replace(url, browserUrl) : file.signedUrl;
+    });
     return publicItemDetails(item, mediaUrls.slice(0, item.photos.length), item.video_path ? mediaUrls.at(-1) ?? null : null);
   });

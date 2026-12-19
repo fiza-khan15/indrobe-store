@@ -9,7 +9,7 @@
 - [x] Step 2: Connect creator-only listing saving and private photo/video uploads.
 - [x] Show saved listings in the creator account and verify persistence, validation, and access rules.
 
-- [ ] Step 3: Connect public single-item pages and copyable links from private creator listings.
-- [ ] Verify anonymous item viewing, available/sold states, missing items, mobile layout, and creator privacy.
+- [x] Step 3: Connect public single-item pages and copyable links from private creator listings.
+- [x] Verify anonymous item viewing, available/sold states, missing items, mobile layout, and creator privacy.
 
 Steps 4–6 wait for Step 3 review; checkout, shipping, payments and orders remain previews.

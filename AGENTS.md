@@ -30,9 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Marketplace architecture
-- Keep creator payout details in a separate private table so public storefront reads cannot expose them.
+- Keep creator payout details in a separate private table so public item reads cannot expose them.
 - Keep administrator roles in a protected role table and verify them server-side; profiles are never a privilege source.
-- Store listing photos privately and serve storefronts with short-lived signed links because public buckets are blocked.
+- Store listing photos privately and serve public item pages with short-lived signed links because public buckets are blocked.
 - Confirm payments on the server and mark an item sold atomically to prevent duplicate orders.
 
 ## UI preview structure
@@ -44,3 +44,4 @@ use the editor.
 - Use authenticated server functions and the save_own_profile RPC for profile writes; ownership comes from the verified session, and profile linkage cannot be directly edited.
 - Keep private creator/buyer details on profiles, payout values in creator_payouts, and the single root auth subscription responsible for session and cache updates.
 - Keep connected listing behavior in src/components/listings.tsx and authenticated listing functions in src/lib/listings.functions.ts; derive creator ownership from the verified profile, validate media in save_own_listing, and keep transaction previews disconnected until their approved phase.
+- Public item reads use an anonymous client and an explicit outfit-only DTO; privileged media signing is limited to paths referenced by that verified item, preventing private creator data or arbitrary files from being exposed.
