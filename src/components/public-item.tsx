@@ -16,7 +16,7 @@ export function PublicItemPage({ item }: { item: PublicItem }) {
     </div>
     <div className="item-details"><span className="status-tag">{available ? 'Available' : 'Sold'}</span><h1>{item.title}</h1><p className="item-price">₹{item.price.toLocaleString('en-IN')} <small>+ shipping</small></p><div className="item-specs"><div><span>Size</span><strong>{item.size}</strong></div><div><span>Condition</span><strong>{item.condition}</strong></div></div><p className="item-description">{item.description}</p>{item.note && <div className="creator-note"><span className="eyebrow">A NOTE FROM THE CREATOR</span><p>{item.note}</p></div>}
       {available ? <Link to="/checkout/$itemId" params={{ itemId: item.id }} className="button full public-buy">Buy Now <ArrowRight size={18}/></Link> : <button className="button full public-buy" disabled>Sold</button>}
-      <p className="item-fineprint">{available ? 'Checkout preview only · Shipping and payment are not connected yet.' : 'This piece has already found its new owner.'}</p>
+      <p className="item-fineprint">{available ? 'Shipping is calculated at checkout. Payment is not connected yet.' : 'This piece has already found its new owner.'}</p>
     </div>
   </div></main>;
 }

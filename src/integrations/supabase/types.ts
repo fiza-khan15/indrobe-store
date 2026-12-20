@@ -30,6 +30,45 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_sessions: {
+        Row: {
+          buyer_details: Json | null
+          created_at: string
+          expires_at: string
+          item_id: string
+          reservation_token: string
+          shipping_quote: Json | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_details?: Json | null
+          created_at?: string
+          expires_at: string
+          item_id: string
+          reservation_token: string
+          shipping_quote?: Json | null
+          token_hash: string
+        }
+        Update: {
+          buyer_details?: Json | null
+          created_at?: string
+          expires_at?: string
+          item_id?: string
+          reservation_token?: string
+          shipping_quote?: Json | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_sessions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_payouts: {
         Row: {
           account_holder: string | null
@@ -365,6 +404,19 @@ export type Database = {
       release_unpaid_checkout: {
         Args: { p_order_id: string }
         Returns: boolean
+      }
+      reserve_item_checkout: {
+        Args: { p_item_id: string; p_token_hash: string }
+        Returns: string
+      }
+      save_guest_checkout_details: {
+        Args: {
+          p_details: Json
+          p_item_id: string
+          p_quote: Json
+          p_token_hash: string
+        }
+        Returns: undefined
       }
       save_own_listing: {
         Args: {

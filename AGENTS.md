@@ -45,3 +45,4 @@ use the editor.
 - Keep private creator/buyer details on profiles, payout values in creator_payouts, and the single root auth subscription responsible for session and cache updates.
 - Keep connected listing behavior in src/components/listings.tsx and authenticated listing functions in src/lib/listings.functions.ts; derive creator ownership from the verified profile, validate media in save_own_listing, and keep transaction previews disconnected until their approved phase.
 - Public item reads use an anonymous client and an explicit outfit-only DTO; privileged media signing is limited to paths referenced by that verified item, preventing private creator data or arbitrary files from being exposed.
+- Keep guest checkout capability tokens in HTTP-only cookies and private checkout sessions; reserve items atomically and calculate shipping server-side, so buyer details and pickup information never enter public item responses.

@@ -50,6 +50,13 @@
       "when": 1797587005219,
       "tag": "0006_private_creator_accounts_public_items_only",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797760326960,
+      "tag": "0007_connect_private_guest_checkout_holds",
+      "breakpoints": true
     }
   ]
 }

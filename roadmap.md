@@ -12,4 +12,7 @@
 - [x] Step 3: Connect public single-item pages and copyable links from private creator listings.
 - [x] Verify anonymous item viewing, available/sold states, missing items, mobile layout, and creator privacy.
 
-Steps 4–6 wait for Step 3 review; checkout, shipping, payments and orders remain previews.
+- [ ] Step 4: Connect private guest delivery details, Shiprocket rates and a 15-minute item hold.
+- [ ] Verify shipping selection, fallback, unavailable pincodes, competing checkouts, expiry and mobile checkout.
+
+Steps 5–6 wait for Step 4 review; payments and order confirmation remain disconnected.
