@@ -17,7 +17,15 @@ export async function tokenHash(token: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 }
+const receiptCookie = (orderId: string) => `indrobe_receipt_${orderId}`;
+/** After a paid order, the buyer's browser keeps proof for 30 days so the confirmation page can be reopened. */
+export function setReceiptCookie(orderId: string, token: string) {
+  const secure = getRequestUrl().protocol === 'https:';
+  setCookie(receiptCookie(orderId), token, { httpOnly: true, secure, sameSite: secure ? 'none' : 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
+}
+export function receiptToken(orderId: string) { const token = getCookie(receiptCookie(orderId)); return token && /^[a-f0-9]{64}$/.test(token) ? token : null; }
 export function checkoutError(message: string): never {
+  if (message.includes('PAYMENT_STARTED')) throw new Error('Payment has already started for this checkout. To change your details, start a new checkout after this hold ends.');
   if (message.includes('ITEM_CHECKOUT_IN_PROGRESS')) throw new Error('Another buyer is checking out this piece. Please try again after their hold ends.');
   if (message.includes('ITEM_UNAVAILABLE')) throw new Error('This piece is no longer available.');
   if (message.includes('CHECKOUT_EXPIRED')) throw new Error('Your 15-minute hold has expired. Return to the item to start a new checkout.');
