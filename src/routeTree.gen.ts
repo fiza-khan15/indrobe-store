@@ -17,11 +17,13 @@ import { Route as AccountCreatorRouteImport } from './routes/account.creator'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as CheckoutItemIdRouteImport } from './routes/checkout.$itemId'
 import { Route as CheckoutDemoRouteImport } from './routes/checkout.demo'
+import { Route as ConfirmOrderIdRouteImport } from './routes/confirm.$orderId'
 import { Route as ConfirmDemoRouteImport } from './routes/confirm.demo'
 import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as ItemDemoRouteImport } from './routes/item.demo'
 import { Route as ListingsNewRouteImport } from './routes/listings.new'
 import { Route as ProfileBuyerRouteImport } from './routes/profile_.buyer'
+import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +65,11 @@ const CheckoutDemoRoute = CheckoutDemoRouteImport.update({
   path: '/checkout/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmOrderIdRoute = ConfirmOrderIdRouteImport.update({
+  id: '/confirm/$orderId',
+  path: '/confirm/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConfirmDemoRoute = ConfirmDemoRouteImport.update({
   id: '/confirm/demo',
   path: '/confirm/demo',
@@ -88,6 +95,12 @@ const ProfileBuyerRoute = ProfileBuyerRouteImport.update({
   path: '/profile/buyer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRazorpayWebhookRoute =
+  ApiPublicRazorpayWebhookRouteImport.update({
+    id: '/api/public/razorpay-webhook',
+    path: '/api/public/razorpay-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,11 +111,13 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/$orderId': typeof ConfirmOrderIdRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile/buyer': typeof ProfileBuyerRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -113,11 +128,13 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/$orderId': typeof ConfirmOrderIdRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile/buyer': typeof ProfileBuyerRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,11 +146,13 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRoute
   '/checkout/$itemId': typeof CheckoutItemIdRoute
   '/checkout/demo': typeof CheckoutDemoRoute
+  '/confirm/$orderId': typeof ConfirmOrderIdRoute
   '/confirm/demo': typeof ConfirmDemoRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/item/demo': typeof ItemDemoRoute
   '/listings/new': typeof ListingsNewRoute
   '/profile_/buyer': typeof ProfileBuyerRoute
+  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,11 +165,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/checkout/$itemId'
     | '/checkout/demo'
+    | '/confirm/$orderId'
     | '/confirm/demo'
     | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile/buyer'
+    | '/api/public/razorpay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,11 +182,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/checkout/$itemId'
     | '/checkout/demo'
+    | '/confirm/$orderId'
     | '/confirm/demo'
     | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile/buyer'
+    | '/api/public/razorpay-webhook'
   id:
     | '__root__'
     | '/'
@@ -176,11 +199,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/checkout/$itemId'
     | '/checkout/demo'
+    | '/confirm/$orderId'
     | '/confirm/demo'
     | '/item/$itemId'
     | '/item/demo'
     | '/listings/new'
     | '/profile_/buyer'
+    | '/api/public/razorpay-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,11 +217,13 @@ export interface RootRouteChildren {
   AdminOrdersRoute: typeof AdminOrdersRoute
   CheckoutItemIdRoute: typeof CheckoutItemIdRoute
   CheckoutDemoRoute: typeof CheckoutDemoRoute
+  ConfirmOrderIdRoute: typeof ConfirmOrderIdRoute
   ConfirmDemoRoute: typeof ConfirmDemoRoute
   ItemItemIdRoute: typeof ItemItemIdRoute
   ItemDemoRoute: typeof ItemDemoRoute
   ListingsNewRoute: typeof ListingsNewRoute
   ProfileBuyerRoute: typeof ProfileBuyerRoute
+  ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirm/$orderId': {
+      id: '/confirm/$orderId'
+      path: '/confirm/$orderId'
+      fullPath: '/confirm/$orderId'
+      preLoaderRoute: typeof ConfirmOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/confirm/demo': {
       id: '/confirm/demo'
       path: '/confirm/demo'
@@ -292,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileBuyerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/razorpay-webhook': {
+      id: '/api/public/razorpay-webhook'
+      path: '/api/public/razorpay-webhook'
+      fullPath: '/api/public/razorpay-webhook'
+      preLoaderRoute: typeof ApiPublicRazorpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -304,11 +345,13 @@ const rootRouteChildren: RootRouteChildren = {
   AdminOrdersRoute: AdminOrdersRoute,
   CheckoutItemIdRoute: CheckoutItemIdRoute,
   CheckoutDemoRoute: CheckoutDemoRoute,
+  ConfirmOrderIdRoute: ConfirmOrderIdRoute,
   ConfirmDemoRoute: ConfirmDemoRoute,
   ItemItemIdRoute: ItemItemIdRoute,
   ItemDemoRoute: ItemDemoRoute,
   ListingsNewRoute: ListingsNewRoute,
   ProfileBuyerRoute: ProfileBuyerRoute,
+  ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

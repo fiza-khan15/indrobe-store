@@ -12,7 +12,9 @@
 - [x] Step 3: Connect public single-item pages and copyable links from private creator listings.
 - [x] Verify anonymous item viewing, available/sold states, missing items, mobile layout, and creator privacy.
 
-- [ ] Step 4: Connect private guest delivery details, Shiprocket rates and a 15-minute item hold.
-- [ ] Verify shipping selection, fallback, unavailable pincodes, competing checkouts, expiry and mobile checkout.
+- [x] Step 4: Connect private guest delivery details, Shiprocket rates and a 15-minute item hold.
+- [ ] Verify shipping selection, fallback, unavailable pincodes, competing checkouts, expiry and mobile checkout against the live project.
 
-Steps 5–6 wait for Step 4 review; payments and order confirmation remain disconnected.
+- [x] Step 5: Razorpay payment from checkout, signature and amount checks, webhook backup, automatic refund if the piece was lost.
+- [x] Step 6: Paid order record and a private order confirmation page.
+- [ ] Verify with Razorpay test keys: set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET, then add the webhook URL /api/public/razorpay-webhook (events payment.captured and order.paid) in the Razorpay dashboard.

@@ -26,6 +26,9 @@ export const saveCheckout = createServerFn({ method: 'POST' }).inputValidator(in
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const session = await supabaseAdmin.from('checkout_sessions').select('expires_at,reservation_token').eq('token_hash', hash).eq('item_id', data.itemId).single();
   if (session.error || !session.data || Date.parse(session.data.expires_at) <= Date.now()) return checkoutError('CHECKOUT_EXPIRED');
+  const started = await supabaseAdmin.from('orders').select('id').eq('receipt_token_hash', hash).maybeSingle();
+  if (started.error) throw new Error('Checkout could not be saved. Please try again.');
+  if (started.data) return checkoutError('PAYMENT_STARTED');
   const item = await supabaseAdmin.from('items').select('creator_id,weight_kg,price_rupees,status,checkout_reservation_token').eq('id', data.itemId).single();
   if (item.error || !item.data || item.data.status !== 'available' || item.data.checkout_reservation_token !== session.data.reservation_token) return checkoutError('ITEM_UNAVAILABLE');
   // Pickup information is used only for this verified item and is never returned to the visitor.
