@@ -35,7 +35,17 @@ describe('Guest checkout rules', () => {
   it('uses ₹80 if Shiprocket fails, without inventing a courier or date', async () => {
     vi.stubEnv('SHIPROCKET_API_EMAIL', 'test@example.com'); vi.stubEnv('SHIPROCKET_API_PASSWORD', 'test-only-password'); vi.spyOn(console, 'warn').mockImplementation(() => {});
     const request = vi.fn<typeof fetch>().mockRejectedValue(new Error('Network failure'));
-    expect(await fetchShippingQuote('400050', '110030', 0.5, 1600, request)).toEqual({ fee: 80, courier: null, estimatedDelivery: null, source: 'fallback', pincode: '110030' });
+    expect(await fetchShippingQuote('400050', '110030', 0.5, 1600, request)).toEqual({ fee: 80, courier: null, estimatedDelivery: null, source: 'fallback', pincode: '110030', reason: 'unexpected_error' });
+  });
+  it('records a short reason (status code only) when Shiprocket login is refused', async () => {
+    vi.stubEnv('SHIPROCKET_API_EMAIL', 'test@example.com'); vi.stubEnv('SHIPROCKET_API_PASSWORD', 'test-only-password'); vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {});
+    const request = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('secret details', { status: 403 }));
+    const quote = await fetchShippingQuote('400050', '110030', 0.5, 1600, request);
+    expect(quote.reason).toBe('login_http_403'); expect(JSON.stringify(quote)).not.toContain('secret');
+  });
+  it('records when Shiprocket credentials are missing', async () => {
+    vi.stubEnv('SHIPROCKET_API_EMAIL', ''); vi.stubEnv('SHIPROCKET_API_PASSWORD', ''); vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await fetchShippingQuote('400050', '110030', 0.5, 1600, vi.fn<typeof fetch>())).reason).toBe('no_credentials');
   });
   it('shows an unserviceable pincode error instead of the fallback', async () => {
     vi.stubEnv('SHIPROCKET_API_EMAIL', 'test@example.com'); vi.stubEnv('SHIPROCKET_API_PASSWORD', 'test-only-password');
