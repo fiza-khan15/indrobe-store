@@ -12,7 +12,7 @@ export const deliverySchema = z.object({
 });
 export const saveCheckoutSchema = checkoutItemSchema.extend({ details: deliverySchema });
 export type DeliveryDetails = z.infer<typeof deliverySchema>;
-export type ShippingQuote = { fee: number; courier: string | null; estimatedDelivery: string | null; source: 'live' | 'fallback'; pincode: string };
+export type ShippingQuote = { fee: number; courier: string | null; estimatedDelivery: string | null; source: 'live' | 'fallback'; pincode: string; reason?: string };
 export type CheckoutState = { expiresAt: string; serverNow: string; details: DeliveryDetails | null; quote: ShippingQuote | null };
 export const emptyDelivery: DeliveryDetails = { name: '', email: '', phone: '', address: '', city: '', state: '', pincode: '' };
 
@@ -37,6 +37,6 @@ export function selectShippingQuote(response: unknown, pincode: string, now = ne
   }
   return { fee: Math.round(cheapest.rate * 100) / 100, courier: cheapest.courier_name, estimatedDelivery, source: 'live', pincode };
 }
-export function fallbackShipping(pincode: string): ShippingQuote { return { fee: 80, courier: null, estimatedDelivery: null, source: 'fallback', pincode }; }
+export function fallbackShipping(pincode: string, reason?: string): ShippingQuote { return { fee: 80, courier: null, estimatedDelivery: null, source: 'fallback', pincode, ...(reason ? { reason } : {}) }; }
 export function checkoutTotal(price: number, fee: number) { return Math.round((price + fee) * 100) / 100; }
 export function secondsRemaining(expiresAt: string, now: number) { return Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000)); }
