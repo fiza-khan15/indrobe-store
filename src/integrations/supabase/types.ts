@@ -224,6 +224,7 @@ export type Database = {
           order_status: string | null
           payment_status: string
           payout_status: string
+          packed_at: string | null
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           razorpay_refund_id: string | null
@@ -251,6 +252,7 @@ export type Database = {
           order_status?: string | null
           payment_status?: string
           payout_status?: string
+          packed_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null
@@ -277,6 +279,7 @@ export type Database = {
           order_status?: string | null
           payment_status?: string
           payout_status?: string
+          packed_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null
