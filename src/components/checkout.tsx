@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { StateOptions, STATE_LIST_ID } from './state-options';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -69,7 +70,7 @@ export function ConnectedCheckout({ item }: { item: PublicItem }) {
   const available = canBuyItem(item); const active = available && state !== null && remaining !== null && remaining > 0;
   const pending = hold.isPending || checkout.isPending || pay.isPending;
   const quote = !dirty ? state?.quote : null;
-  const field = (key: keyof DeliveryDetails, label: string, placeholder: string, wide = false, type = 'text') => <label className={`field${wide ? ' wide' : ''}`}><span>{label}</span><input name={key} value={details[key]} type={type} placeholder={placeholder} required maxLength={key === 'phone' ? 10 : key === 'pincode' ? 6 : key === 'address' ? 600 : 254} {...(key === 'phone' || key === 'pincode' ? { inputMode: 'numeric' as const } : {})} disabled={!active || pending} onChange={e => { setDetails(previous => ({ ...previous, [key]: e.target.value })); setDirty(true); setMessage(''); }}/></label>;
+  const field = (key: keyof DeliveryDetails, label: string, placeholder: string, wide = false, type = 'text') => <label className={`field${wide ? ' wide' : ''}`}><span>{label}</span><input name={key} {...(key === 'state' ? { list: STATE_LIST_ID, autoComplete: 'off' } : {})} value={details[key]} type={type} placeholder={placeholder} required maxLength={key === 'phone' ? 10 : key === 'pincode' ? 6 : key === 'address' ? 600 : 254} {...(key === 'phone' || key === 'pincode' ? { inputMode: 'numeric' as const } : {})} disabled={!active || pending} onChange={e => { setDetails(previous => ({ ...previous, [key]: e.target.value })); setDirty(true); setMessage(''); }}/></label>;
   const time = remaining === null ? '…' : `${Math.floor(remaining / 60).toString().padStart(2, '0')}:${(remaining % 60).toString().padStart(2, '0')}`;
   return <main className="page-container"><Link className="back-link" to="/item/$itemId" params={{ itemId: item.id }}>← Back to the item</Link><PageTitle label="ONE STEP CLOSER" title="Make it yours." subtitle="Tell us where your new favourite is heading. No buyer account needed."/>
     <div className="checkout-layout"><section className="panel">
@@ -77,7 +78,7 @@ export function ConnectedCheckout({ item }: { item: PublicItem }) {
       {!available && <p role="alert" className="notice">This piece is sold and cannot be purchased.</p>}
       {message && <p role={message === 'Delivery details saved.' ? 'status' : 'alert'} className="notice">{message}</p>}
       {available && !active && !pending && <button type="button" className="outline-button checkout-retry" onClick={() => hold.mutate({ data: { itemId: item.id, restart: true } })}>{remaining === 0 || message.includes('expired') ? 'Start a new checkout' : 'Try checkout again'}</button>}
-      <h2>Your delivery details</h2><form onSubmit={e => { e.preventDefault(); const parsed = deliverySchema.safeParse(details); if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? 'Check your delivery details.'); return; } checkout.mutate({ data: { itemId: item.id, details: parsed.data } }); }}>
+      <h2>Your delivery details</h2><StateOptions/><form onSubmit={e => { e.preventDefault(); const parsed = deliverySchema.safeParse(details); if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? 'Check your delivery details.'); return; } checkout.mutate({ data: { itemId: item.id, details: parsed.data } }); }}>
         <div className="form-grid">{field('name', 'Full name', 'Your full name')}{field('email', 'Email', 'you@example.com', false, 'email')}{field('phone', 'Mobile number', '10-digit mobile number', true, 'tel')}{field('address', 'Full delivery address', 'House / flat, street, area', true)}{field('city', 'City', 'City')}{field('state', 'State', 'State')}{field('pincode', 'Delivery pincode', '6-digit pincode', true)}</div>
         <button className="button full checkout-button" type="submit" disabled={!active || pending}>{checkout.isPending ? 'Calculating shipping…' : 'Check shipping & save details'}</button>
       </form><p className="item-fineprint">Your delivery details are private. Once payment starts, your details are locked for this checkout.</p>

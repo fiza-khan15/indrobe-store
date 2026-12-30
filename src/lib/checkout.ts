@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { matchState, STATE_ERROR } from './states';
 
 export const checkoutItemSchema = z.object({ itemId: z.uuid(), restart: z.boolean().optional() });
 export const deliverySchema = z.object({
@@ -7,7 +8,7 @@ export const deliverySchema = z.object({
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/, 'Enter a valid 10-digit Indian mobile number.'),
   address: z.string().trim().min(10, 'Enter your complete delivery address.').max(600),
   city: z.string().trim().min(1, 'Enter your city.').max(100),
-  state: z.string().trim().min(1, 'Enter your state.').max(100),
+  state: z.string().trim().min(1, 'Enter your state.').max(100).refine(value => matchState(value) !== null, STATE_ERROR).transform(value => matchState(value) ?? value),
   pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit pincode.'),
 });
 export const saveCheckoutSchema = checkoutItemSchema.extend({ details: deliverySchema });

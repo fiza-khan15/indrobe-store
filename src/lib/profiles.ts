@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { matchState, STATE_ERROR } from './states';
 export type ProfileKind = 'creator' | 'buyer';
 export type ProfileDetails = Record<string, string>;
 export const creatorSignupHandleSchema = z.string().trim().regex(/^@?[a-zA-Z0-9._]{1,30}$/, 'Enter your Instagram handle (up to 30 letters, numbers, dots or underscores).').transform(value => value.replace(/^@/, '').toLowerCase());
@@ -7,7 +8,7 @@ export const profileSchema = z.object({
   kind: z.enum(['creator', 'buyer']),
   details: z.object({
     'Full name': text, Email: z.email(), 'Mobile number': z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number.'),
-    'Complete address': z.string().trim().min(1).max(500), City: text, State: text, Pincode: z.string().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode.'),
+    'Complete address': z.string().trim().min(1).max(500), City: text, State: z.string().trim().refine(value => matchState(value) !== null, STATE_ERROR).transform(value => matchState(value) ?? value), Pincode: z.string().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode.'),
     'Instagram handle (required)': z.string().optional(),
   }),
   payout: z.record(z.string(), z.string()).optional(),
