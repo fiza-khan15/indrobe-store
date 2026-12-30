@@ -16,7 +16,10 @@ export const getOwnProfiles = createServerFn({ method: 'GET' }).middleware([requ
   return { creator: creator ? { ...creator, ...payout } : null, buyer: stringDetails(data.buyer_details), isAdmin: roles.data === true };
 });
 export const saveOwnProfile = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => profileSchema.parse(input)).handler(async ({ context, data }) => {
-  const { error } = await context.supabase.rpc('save_own_profile', { p_kind: data.kind, p_details: data.details, ...(data.payout ? { p_payout: data.payout } : {}) });
+  // The sign-in email is the profile email; never trust one typed or edited in the browser.
+  const accountEmail = context.claims['email'];
+  const details = typeof accountEmail === 'string' && accountEmail ? { ...data.details, Email: accountEmail } : data.details;
+  const { error } = await context.supabase.rpc('save_own_profile', { p_kind: data.kind, p_details: details, ...(data.payout ? { p_payout: data.payout } : {}) });
   if (error) {
     if (error.code === '23505') throw new Error('This Instagram handle is already linked to another creator.');
     throw new Error('Your profile could not be saved. Check your details and try again.');
