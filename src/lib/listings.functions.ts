@@ -15,13 +15,13 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
   const profile = await context.supabase.from('profiles').select('creator_id').eq('user_id', context.userId).single();
   if (profile.error) throw new Error('Your closet could not be loaded. Please try again.');
   if (!profile.data.creator_id) return { items: [], next: null };
-  let query = context.supabase.from('items').select('id,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
+  let query = context.supabase.from('items').select('id,slug,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
   if (data.before) query = query.lt('id', data.before);
   const result = await query;
   if (result.error) throw new Error('Your closet could not be loaded. Please try again.');
   const items = await Promise.all(result.data.map(async item => {
     const paths = [...item.photos, ...(item.video_path ? [item.video_path] : [])];
-    const signed = paths.length ? await context.supabase.storage.from('creator-listing-photos').createSignedUrls(paths, 900) : null;
+    const signed = paths.length ? await context.supabase.storage.from('creator-listing-photos').createSignedUrls(paths, 3600) : null;
     if (signed?.error || signed?.data.some(file => !file.signedUrl)) throw new Error('Your listing photos could not be loaded. Please try again.');
     return { ...item, photoUrls: (signed?.data ?? []).slice(0, item.photos.length).map(file => file.signedUrl ?? ''), videoUrl: item.video_path ? signed?.data.at(-1)?.signedUrl ?? null : null };
   }));
@@ -29,9 +29,11 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
 });
 
 export const getPublicItem = createServerFn({ method: 'GET' })
-  .inputValidator(input => z.object({ id: z.string().max(100) }).parse(input))
+  .inputValidator(input => z.object({ id: z.string().max(140) }).parse(input))
   .handler(async ({ data }) => {
-    if (!z.uuid().safeParse(data.id).success) return null;
+    // A link is either the old id or the readable name (for example white-top-handle-1226).
+    const byId = z.uuid().safeParse(data.id).success;
+    if (!byId && !/^[a-z0-9][a-z0-9._-]{2,139}$/.test(data.id)) return null;
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
     const url = process.env['SUPABASE_URL'];
     if (!key || !url) throw new Error('This item could not be loaded. Please try again.');
@@ -45,8 +47,8 @@ export const getPublicItem = createServerFn({ method: 'GET' })
       } },
     });
     const result = await publicClient.from('items')
-      .select('id,title,description,size,condition,price_rupees,personal_note,status,photos,video_path')
-      .eq('id', data.id).in('status', ['available', 'sold']).maybeSingle();
+      .select('id,slug,title,description,size,condition,price_rupees,personal_note,status,photos,video_path')
+      .eq(byId ? 'id' : 'slug', data.id).in('status', ['available', 'sold']).maybeSingle();
     if (result.error) throw new Error('This item could not be loaded. Please try again.');
     if (!result.data) return null;
     const item = result.data;
@@ -55,7 +57,7 @@ export const getPublicItem = createServerFn({ method: 'GET' })
     // No caller-supplied storage path can be signed, and the bucket remains private.
     if (!paths.length || paths.some(path => path.split('/')[1] !== item.id)) throw new Error('This item’s photos could not be loaded. Please try again.');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const signed = await supabaseAdmin.storage.from('creator-listing-photos').createSignedUrls(paths, 900);
+    const signed = await supabaseAdmin.storage.from('creator-listing-photos').createSignedUrls(paths, 3600);
     if (signed.error || signed.data.some(file => !file.signedUrl)) throw new Error('This item’s photos could not be loaded. Please try again.');
     const browserUrl = import.meta.env['VITE_SUPABASE_URL'];
     const mediaUrls = signed.data.map(file => {

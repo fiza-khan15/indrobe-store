@@ -1,10 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { publicItemQuery } from '@/lib/public-item.query';
 import { ItemLoadError, ItemNotFound, PublicItemPage } from '@/components/public-item';
 
 export const Route = createFileRoute('/item/$itemId')({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(publicItemQuery(params.itemId)),
+  loader: async ({ context, params }) => {
+    const item = await context.queryClient.ensureQueryData(publicItemQuery(params.itemId));
+    // Old links that use the long id move to the readable link.
+    if (item.slug && params.itemId !== item.slug) throw redirect({ to: '/item/$itemId', params: { itemId: item.slug }, replace: true });
+    return item;
+  },
   head: ({ loaderData }) => {
     const title = loaderData ? `${loaderData.title} | Indrobe` : 'Item | Indrobe';
     const description = loaderData?.description.slice(0, 160) ?? 'View a pre-loved outfit on Indrobe.';
