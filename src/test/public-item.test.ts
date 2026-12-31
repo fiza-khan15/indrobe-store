@@ -8,6 +8,7 @@ describe('Public single-item rules', () => {
   it('does not expose unpublished item states', () => { expect(publicItemDetails({ ...item, status: 'private' }, [], null)).toBeNull(); });
   it('shows sold outfit details without allowing purchase', () => { const result = publicItemDetails({ ...item, status: 'sold' }, ['signed-photo'], null); expect(result?.title).toBe('Linen dress'); expect(result?.status).toBe('sold'); });
   it('returns only outfit details and signed media, never creator details or reservations', () => {
-    expect(publicItemDetails(item, ['signed-photo'], 'signed-video')).toEqual({ id: item.id, title: 'Linen dress', description: 'Worn twice', size: 'M', condition: 'Good', price: 1600, note: 'Pair with sandals', status: 'available', photoUrls: ['signed-photo'], videoUrl: 'signed-video' });
+    expect(publicItemDetails(item, ['signed-photo'], 'signed-video')).toEqual({ id: item.id, slug: null, title: 'Linen dress', description: 'Worn twice', size: 'M', condition: 'Good', price: 1600, note: 'Pair with sandals', status: 'available', photoUrls: ['signed-photo'], videoUrl: 'signed-video' });
   });
+  it('carries the readable link name so old id links can move to it', () => { expect(publicItemDetails({ ...item, slug: 'linen-dress-testhandle-1226' }, [], null)?.slug).toBe('linen-dress-testhandle-1226'); });
 });

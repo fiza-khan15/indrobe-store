@@ -155,6 +155,7 @@ export type Database = {
           photos: string[]
           price_rupees: number
           size: string
+          slug: string | null
           status: string
           title: string
           updated_at: string
@@ -174,6 +175,7 @@ export type Database = {
           photos?: string[]
           price_rupees: number
           size: string
+          slug: string | null
           status?: string
           title: string
           updated_at?: string
@@ -192,6 +194,7 @@ export type Database = {
           photos?: string[]
           price_rupees?: number
           size?: string
+          slug?: string | null
           status?: string
           title?: string
           updated_at?: string
