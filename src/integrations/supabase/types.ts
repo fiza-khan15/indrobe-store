@@ -228,6 +228,14 @@ export type Database = {
           payment_status: string
           payout_status: string
           packed_at: string | null
+          booking_status: string | null
+          booking_error: string | null
+          shiprocket_order_id: string | null
+          shiprocket_shipment_id: string | null
+          awb_code: string | null
+          booked_courier: string | null
+          tracking_url: string | null
+          booked_at: string | null
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           razorpay_refund_id: string | null
@@ -256,6 +264,14 @@ export type Database = {
           payment_status?: string
           payout_status?: string
           packed_at?: string | null
+          booking_status?: string | null
+          booking_error?: string | null
+          shiprocket_order_id?: string | null
+          shiprocket_shipment_id?: string | null
+          awb_code?: string | null
+          booked_courier?: string | null
+          tracking_url?: string | null
+          booked_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null
@@ -283,6 +299,14 @@ export type Database = {
           payment_status?: string
           payout_status?: string
           packed_at?: string | null
+          booking_status?: string | null
+          booking_error?: string | null
+          shiprocket_order_id?: string | null
+          shiprocket_shipment_id?: string | null
+          awb_code?: string | null
+          booked_courier?: string | null
+          tracking_url?: string | null
+          booked_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null

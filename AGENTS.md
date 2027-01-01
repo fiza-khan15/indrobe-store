@@ -50,3 +50,8 @@ use the editor.
 - Creator orders: the account page lists a creator's own paid orders (server checks ownership) with the buyer's parcel address and a Packed and ready button (orders.packed_at). Courier booking is manual for now: the Indrobe owner reads the ready_to_ship view in Supabase and books in Shiprocket. Buyer addresses are shown only to the creator who must ship that piece.
 - Sign-up asks for name, email, password (and the Instagram handle for creators) once; the profile form never repeats them and the server uses the sign-in email. States must be a real Indian state or union territory (src/lib/states.ts), picked from a list or typed. Google/Lovable sign-in buttons were removed because they need Lovable's auth broker.
 - Photos are shrunk in the browser before upload (longest side 1600px, WebP, src/lib/image-resize.ts). Share links are readable names built in the database (items.slug: title, creator handle, month and year; a number only if a name repeats in the same month); old id links redirect to them.
+
+## Shipment booking
+- Tapping "Packed and ready" books Shiprocket (pickup address, order, AWB, pickup request) via `src/lib/order-booking.server.ts` and `src/lib/shiprocket-booking.server.ts`. Steps are saved on the order, so a retry never creates a second Shiprocket order or buys a second AWB.
+- Failures store a short reason in `orders.booking_error` (status code and Shiprocket's short message only; never secrets). The creator can tap again to retry.
+- Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.

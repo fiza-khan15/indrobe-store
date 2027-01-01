@@ -26,5 +26,8 @@ export const markOwnOrderPacked = createServerFn({ method: 'POST' }).middleware(
   const { markOrderPacked, makeCreatorOrdersDb } = await import('./creator-orders.server');
   const result = await markOrderPacked(await makeCreatorOrdersDb(), creatorId, data.orderId);
   if (result === 'not_found') throw new Error('This order could not be found in your account.');
-  return { packed: true };
+  // Packing also books the courier. A repeat tap on an already-packed order simply tries the booking again.
+  const { bookOrderForCreator, makeOrderBookingDb } = await import('./order-booking.server');
+  const booking = await bookOrderForCreator(await makeOrderBookingDb(), creatorId, data.orderId);
+  return { packed: true, booking };
 });

@@ -38,6 +38,6 @@ export type OrderConfirmation = {
   orderId: string; reference: string; itemTitle: string; photoUrl: string | null;
   itemAmount: number; shippingFee: number; totalAmount: number;
   courier: string | null; estimatedDelivery: string | null;
-  buyerName: string; address: string; pincode: string; paymentStatus: string;
+  buyerName: string; address: string; pincode: string; paymentStatus: string; trackingUrl: string | null; awbCode: string | null;
 };
 export const orderReference = (id: string) => `IND-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
