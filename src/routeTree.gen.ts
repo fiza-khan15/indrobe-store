@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ReturnsRouteImport } from './routes/returns'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AccountBuyerRouteImport } from './routes/account.buyer'
 import { Route as AccountCreatorRouteImport } from './routes/account.creator'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
@@ -35,9 +38,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReturnsRoute = ReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountBuyerRoute = AccountBuyerRouteImport.update({
@@ -105,7 +123,10 @@ const ApiPublicRazorpayWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/returns': typeof ReturnsRoute
+  '/terms': typeof TermsRoute
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -122,7 +143,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/returns': typeof ReturnsRoute
+  '/terms': typeof TermsRoute
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -140,7 +164,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/returns': typeof ReturnsRoute
+  '/terms': typeof TermsRoute
   '/account/buyer': typeof AccountBuyerRoute
   '/account/creator': typeof AccountCreatorRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -159,7 +186,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/privacy'
     | '/profile'
+    | '/returns'
+    | '/terms'
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
@@ -176,7 +206,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/privacy'
     | '/profile'
+    | '/returns'
+    | '/terms'
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
@@ -193,7 +226,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/privacy'
     | '/profile'
+    | '/returns'
+    | '/terms'
     | '/account/buyer'
     | '/account/creator'
     | '/admin/orders'
@@ -211,7 +247,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  ReturnsRoute: typeof ReturnsRoute
+  TermsRoute: typeof TermsRoute
   AccountBuyerRoute: typeof AccountBuyerRoute
   AccountCreatorRoute: typeof AccountCreatorRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -242,11 +281,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/returns': {
+      id: '/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof ReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/buyer': {
@@ -339,7 +399,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  ReturnsRoute: ReturnsRoute,
+  TermsRoute: TermsRoute,
   AccountBuyerRoute: AccountBuyerRoute,
   AccountCreatorRoute: AccountCreatorRoute,
   AdminOrdersRoute: AdminOrdersRoute,
