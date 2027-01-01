@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 736" role="img" aria-label="A terracotta dress on a hanger">
+<rect width="552" height="736" fill="#efe3e6"/>
+<circle cx="276" cy="330" r="250" fill="#f6ecee"/>
+<path d="M276 70v34" stroke="#5a3a4a" stroke-width="5" stroke-linecap="round"/>
+<path d="M276 104c-22 0-22-26 0-26" fill="none" stroke="#5a3a4a" stroke-width="5" stroke-linecap="round"/>
+<path d="M276 104L120 190q-14 10 0 18h312q14-8 0-18z" fill="none" stroke="#5a3a4a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M214 214q62 70 124 0l34 22-22 96q40 120 70 330H108q30-210 70-330l-22-96z" fill="#c1613f"/>
+<path d="M214 214q62 70 124 0" fill="none" stroke="#a24d2e" stroke-width="4"/>
+<path d="M188 340h176" stroke="#a24d2e" stroke-width="4"/>
+<path d="M230 360l-28 300M276 360v300M322 360l28 300" stroke="#a24d2e" stroke-width="2.5" opacity=".55"/>
+</svg>

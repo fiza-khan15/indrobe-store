@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { CheckoutPage } from '@/components/indrobe';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+
+// Sample page removed: send visitors home.
 export const Route = createFileRoute('/checkout/demo')({
- head: () => ({ meta: [{title:'Checkout preview | Indrobe'},{name:'description',content:'Indrobe UI preview — Checkout preview.'},{property:'og:title',content:'Checkout preview | Indrobe'},{property:'og:description',content:'Indrobe UI preview — Checkout preview.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}] }),
- component: CheckoutPage,
+  beforeLoad: () => { throw redirect({ to: '/', replace: true }); },
 });
