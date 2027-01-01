@@ -22,7 +22,9 @@ export const saveOwnProfile = createServerFn({ method: 'POST' }).middleware([req
   const { error } = await context.supabase.rpc('save_own_profile', { p_kind: data.kind, p_details: details, ...(data.payout ? { p_payout: data.payout } : {}) });
   if (error) {
     if (error.code === '23505') throw new Error('This Instagram handle is already linked to another creator.');
-    throw new Error('Your profile could not be saved. Check your details and try again.');
+    if (error.code === '42501' || error.code === 'PGRST301') throw new Error('Your sign-in has expired. Please sign in again, then save your profile.');
+    if (error.code === '23514' || error.code === '22P02') throw new Error('One of your details is not accepted. Check your mobile number, pincode and state.');
+    throw new Error('Your profile could not be saved. Please try again in a moment.');
   }
   return { saved: true };
 });

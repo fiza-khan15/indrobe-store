@@ -7,7 +7,11 @@ import type { Database } from '@/integrations/supabase/types';
 
 export const saveOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => saveListingSchema.parse(input)).handler(async ({ context, data }) => {
   const { data: id, error } = await context.supabase.rpc('save_own_listing', { p_id: data.id, p_title: data.title, p_description: data.description, p_size: data.size, p_condition: data.condition, p_price: data.price, p_weight: data.weight, p_photos: data.photos, p_note: data.note, ...(data.video ? { p_video: data.video } : {}) });
-  if (error) throw new Error('Your listing could not be saved. Check your details and try again.');
+  if (error) {
+    if (error.code === '42501' || error.code === 'PGRST301') throw new Error('Your sign-in has expired. Please sign in again, then save your listing.');
+    if (error.code === '23514' || error.code === '22P02') throw new Error('One of your details is not accepted. Check the size, condition, price and weight.');
+    throw new Error('Your listing could not be saved. Please try again in a moment.');
+  }
   return { id };
 });
 
