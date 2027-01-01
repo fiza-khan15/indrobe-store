@@ -52,7 +52,7 @@ export const getOrderConfirmation = createServerFn({ method: 'GET' }).inputValid
   const token = receiptToken(data.orderId);
   if (!token) return null;
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const order = await supabaseAdmin.from('orders').select('id,item_id,receipt_token_hash,payment_status,item_amount,shipping_fee,total_amount,shipping_courier,estimated_delivery,buyer_name,buyer_address,delivery_pincode').eq('id', data.orderId).maybeSingle();
+  const order = await supabaseAdmin.from('orders').select('id,item_id,receipt_token_hash,payment_status,item_amount,shipping_fee,total_amount,shipping_courier,estimated_delivery,buyer_name,buyer_address,delivery_pincode,tracking_url,awb_code').eq('id', data.orderId).maybeSingle();
   if (order.error) throw new Error('Your order could not be loaded. Please try again.');
   if (!order.data || order.data.receipt_token_hash !== await tokenHash(token) || order.data.payment_status !== 'paid') return null;
   const item = await supabaseAdmin.from('items').select('title,photos').eq('id', order.data.item_id).single();
@@ -65,5 +65,5 @@ export const getOrderConfirmation = createServerFn({ method: 'GET' }).inputValid
     photoUrl = signed.data?.signedUrl ? (browserUrl && serverUrl ? signed.data.signedUrl.replace(serverUrl, browserUrl) : signed.data.signedUrl) : null;
   }
   const o = order.data;
-  return { orderId: o.id, reference: orderReference(o.id), itemTitle: item.data.title, photoUrl, itemAmount: Number(o.item_amount), shippingFee: Number(o.shipping_fee), totalAmount: Number(o.total_amount), courier: o.shipping_courier, estimatedDelivery: o.estimated_delivery, buyerName: o.buyer_name, address: o.buyer_address, pincode: o.delivery_pincode, paymentStatus: o.payment_status };
+  return { orderId: o.id, reference: orderReference(o.id), itemTitle: item.data.title, photoUrl, itemAmount: Number(o.item_amount), shippingFee: Number(o.shipping_fee), totalAmount: Number(o.total_amount), courier: o.shipping_courier, estimatedDelivery: o.estimated_delivery, buyerName: o.buyer_name, address: o.buyer_address, pincode: o.delivery_pincode, paymentStatus: o.payment_status, trackingUrl: o.tracking_url, awbCode: o.awb_code };
 });

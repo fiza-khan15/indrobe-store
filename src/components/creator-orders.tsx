@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { getOwnOrders, markOwnOrderPacked, type CreatorOrder } from '@/lib/orders.functions';
@@ -7,16 +8,21 @@ const rupees = (value: number) => `₹${value.toLocaleString('en-IN', { maximumF
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
 function OrderCard({ order }: { order: CreatorOrder }) {
-  const client = useQueryClient(); const pack = useServerFn(markOwnOrderPacked);
-  const mutation = useMutation({ mutationFn: () => pack({ data: { orderId: order.id } }), onSuccess: () => client.invalidateQueries({ queryKey: ['own-orders'] }) });
+  const client = useQueryClient(); const pack = useServerFn(markOwnOrderPacked); const [note, setNote] = useState('');
+  const mutation = useMutation({ mutationFn: () => pack({ data: { orderId: order.id } }), onSuccess: result => { setNote(result.booking === 'failed' ? 'We could not book the courier. Please try again in a moment.' : result.booking === 'busy' ? 'Booking is already in progress.' : ''); return client.invalidateQueries({ queryKey: ['own-orders'] }); } });
   return <article className="account-order">
-    <div className="account-heading"><p className="eyebrow">{order.reference} · Ordered {day(order.orderedAt)}</p><span className="status-tag">{order.packedAt ? 'Packed and ready' : 'Needs packing'}</span></div>
+    <div className="account-heading"><p className="eyebrow">{order.reference} · Ordered {day(order.orderedAt)}</p><span className="status-tag">{!order.packedAt ? 'Needs packing' : order.bookingStatus === 'booked' ? 'Courier booked' : 'Packed, courier not booked'}</span></div>
     <h3 className="account-order-title">{order.itemTitle}</h3>
     <div className="parcel-preview"><h3>Send this parcel to</h3>
       <p><strong>{order.buyerName}</strong> · {order.buyerPhone}<br/>{order.deliveryAddress}<br/>Pincode {order.deliveryPincode}</p>
-      {order.packedAt
-        ? <p className="account-copy">You marked this packed on {day(order.packedAt)}. Keep it ready: Indrobe will arrange the courier pickup.</p>
-        : <><p className="account-copy">Pack the piece, then tell us it is ready. Do not hand it to a courier before we arrange the pickup.</p><button className="outline-button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'Saving…' : 'Packed and ready'}</button></>}
+      {!order.packedAt
+        ? <><p className="account-copy">Pack the piece, then tap the button. We book the courier and the pickup for you. Do not hand it to a courier yourself.</p><button className="outline-button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'Booking the courier…' : 'Packed and ready'}</button></>
+        : order.bookingStatus === 'booked'
+          ? <p className="account-copy">Courier booked{order.courier ? `: ${order.courier}` : ''}. Tracking number {order.awbCode}. The courier will collect the parcel from your pickup address. Keep it packed and ready. {order.trackingUrl && <a className="text-link" href={order.trackingUrl} target="_blank" rel="noreferrer">Track parcel</a>}</p>
+          : order.bookingStatus === 'booking'
+            ? <p className="account-copy">Booking your courier now. This takes a few seconds.</p>
+            : <><p className="account-copy">{order.bookingStatus === 'failed' ? 'We could not book the courier yet. Tap the button to try again. If it keeps failing, we will book it for you by hand.' : 'Your parcel is packed. The courier has not been booked yet.'}</p><button className="outline-button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'Booking the courier…' : 'Book courier pickup'}</button></>}
+      {note && <p role="alert" className="notice">{note}</p>}
       {mutation.isError && <p role="alert" className="notice">{mutation.error.message}</p>}
     </div>
     <div className="money-row"><span>Item price</span><span>{rupees(order.itemAmount)}</span></div>

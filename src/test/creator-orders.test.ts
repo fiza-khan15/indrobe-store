@@ -4,7 +4,7 @@ import { listCreatorOrders, markOrderPacked, type CreatorOrdersDb, type OrderRow
 const order = (over: Partial<OrderRow> = {}): OrderRow => ({
   id: 'aaaaaaaa-0000-4000-8000-000000000001', item_id: 'item-mine', created_at: '2026-12-28T16:44:08Z', packed_at: null, payment_status: 'paid',
   buyer_name: 'Test Buyer', buyer_phone: '9876543210', buyer_address: '10 Test Street, Mumbai, Maharashtra', delivery_pincode: '400050',
-  item_amount: 500, shipping_fee: 80, commission_amount: 62.5, creator_payout: 437.5, payout_status: 'pending', order_status: 'paid', ...over,
+  item_amount: 500, shipping_fee: 80, commission_amount: 62.5, creator_payout: 437.5, payout_status: 'pending', order_status: 'paid', booking_status: null, awb_code: null, booked_courier: null, tracking_url: null, ...over,
 });
 
 function fakeDb(orders: OrderRow[], items = [{ id: 'item-mine', title: 'white top', creator: 'me' }, { id: 'item-theirs', title: 'red dress', creator: 'other' }]) {

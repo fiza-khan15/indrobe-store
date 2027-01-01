@@ -7,11 +7,13 @@ export type OrderRow = {
   buyer_name: string; buyer_phone: string; buyer_address: string; delivery_pincode: string;
   item_amount: number; shipping_fee: number; commission_amount: number; creator_payout: number;
   payout_status: string; order_status: string | null;
+  booking_status: string | null; awb_code: string | null; booked_courier: string | null; tracking_url: string | null;
 };
 export type CreatorOrder = {
   id: string; reference: string; itemTitle: string; orderedAt: string; packedAt: string | null;
   buyerName: string; buyerPhone: string; deliveryAddress: string; deliveryPincode: string;
   itemAmount: number; commissionAmount: number; creatorPayout: number; payoutReleased: boolean;
+  bookingStatus: 'booking' | 'booked' | 'failed' | null; awbCode: string | null; courier: string | null; trackingUrl: string | null;
 };
 
 export interface CreatorOrdersDb {
@@ -33,6 +35,7 @@ export async function listCreatorOrders(db: CreatorOrdersDb, creatorId: string):
     id: row.id, reference: orderReference(row.id), itemTitle: titles.get(row.item_id) ?? '', orderedAt: row.created_at, packedAt: row.packed_at,
     buyerName: row.buyer_name, buyerPhone: row.buyer_phone, deliveryAddress: row.buyer_address, deliveryPincode: row.delivery_pincode,
     itemAmount: row.item_amount, commissionAmount: row.commission_amount, creatorPayout: row.creator_payout, payoutReleased: row.payout_status === 'released',
+    bookingStatus: row.booking_status === 'booked' || row.booking_status === 'failed' || row.booking_status === 'booking' ? row.booking_status : null, awbCode: row.awb_code, courier: row.booked_courier, trackingUrl: row.tracking_url,
   }));
 }
 
@@ -48,7 +51,7 @@ export async function markOrderPacked(db: CreatorOrdersDb, creatorId: string, or
   return (await db.setPackedIfEmpty(orderId, now.toISOString())) ? 'packed' : 'already_packed';
 }
 
-const ORDER_COLUMNS = 'id,item_id,created_at,packed_at,payment_status,buyer_name,buyer_phone,buyer_address,delivery_pincode,item_amount,shipping_fee,commission_amount,creator_payout,payout_status,order_status';
+const ORDER_COLUMNS = 'id,item_id,created_at,packed_at,payment_status,buyer_name,buyer_phone,buyer_address,delivery_pincode,item_amount,shipping_fee,commission_amount,creator_payout,payout_status,order_status,booking_status,awb_code,booked_courier,tracking_url';
 
 /** The real database behind CreatorOrdersDb (server only; uses the service role after the caller's creator id is verified). */
 export async function makeCreatorOrdersDb(): Promise<CreatorOrdersDb> {
