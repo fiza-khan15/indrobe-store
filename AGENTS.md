@@ -55,3 +55,6 @@ use the editor.
 - Tapping "Packed and ready" books Shiprocket (pickup address, order, AWB, pickup request) via `src/lib/order-booking.server.ts` and `src/lib/shiprocket-booking.server.ts`. Steps are saved on the order, so a retry never creates a second Shiprocket order or buys a second AWB.
 - Failures store a short reason in `orders.booking_error` (status code and Shiprocket's short message only; never secrets). The creator can tap again to retry.
 - Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.
+
+## Order emails
+- When a payment is confirmed (first time only, in `claim`), `src/lib/order-emails.server.ts` emails the buyer a receipt and the creator a "pack it" note through Resend. Needs runtime variable `RESEND_API_KEY` (Secret); optional `EMAIL_FROM` (default `Indrobe <orders@indrobe.store>`). Without the key it logs and skips. Email failures never affect payment.

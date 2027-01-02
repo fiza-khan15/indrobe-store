@@ -167,6 +167,8 @@ export async function makePaymentDb(): Promise<PaymentDb> {
     async claim(orderId, paymentId) {
       const result = await supabaseAdmin.rpc('claim_paid_order', { p_order_id: orderId, p_payment_id: paymentId });
       if (result.error) fail(result.error.message);
+      // Only the first confirmation gets here with true, so each order is announced once.
+      if (result.data === true) { const { sendOrderEmailsFor } = await import('./order-emails.server'); await sendOrderEmailsFor(orderId); }
       return result.data === true;
     },
     async markRefunded(orderId, refundId) {
