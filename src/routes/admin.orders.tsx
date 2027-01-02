@@ -1,6 +1,6 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
-
-// Sample page removed: send visitors home.
+import { createFileRoute } from '@tanstack/react-router';
+import { AdminOrdersPage } from '@/components/admin-orders';
 export const Route = createFileRoute('/admin/orders')({
-  beforeLoad: () => { throw redirect({ to: '/', replace: true }); },
+  head: () => ({ meta: [{ title: 'Orders | Indrobe team' }, { name: 'robots', content: 'noindex' }] }),
+  component: AdminOrdersPage,
 });

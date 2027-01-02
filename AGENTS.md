@@ -63,3 +63,6 @@ use the editor.
 ## Editing and removing listings
 - Creators can edit an unsold piece's details (not photos) and remove it, through `update_own_listing` / `remove_own_listing` (migration 0011). Both refuse while a buyer holds the piece in checkout, and refuse sold pieces. Removed pieces get status `removed`, which hides them from the public and from checkout.
 - The item page shows the creator's Instagram handle (already part of the link).
+
+## Admin page
+- `/admin/orders` is for admins only (database role `admin`, checked on the server for every call). It lists paid orders, retries the courier booking, marks delivered and marks payout sent. Payout details are loaded only for delivered orders with a payout due. Admins are created by adding the user to `user_roles` (role `admin`) in the database.

@@ -94,3 +94,11 @@ export async function makeOrderBookingDb(): Promise<OrderBookingDb> {
     },
   };
 }
+
+/** Owner retry: same rules as the creator's tap (paid and packed only), run for whichever creator owns the piece. */
+export async function bookOrderAsAdmin(db: OrderBookingDb, orderId: string, run: BookingRun = bookShipment, now = new Date()): Promise<BookingOutcome> {
+  const row = await db.order(orderId);
+  const item = row ? await db.item(row.item_id) : null;
+  if (!row || !item) return 'not_found';
+  return bookOrderForCreator(db, item.creatorId, orderId, run, now);
+}
