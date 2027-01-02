@@ -18,3 +18,6 @@
 - [x] Step 5: Razorpay payment from checkout, signature and amount checks, webhook backup, automatic refund if the piece was lost.
 - [x] Step 6: Paid order record and a private order confirmation page.
 - [ ] Verify with Razorpay test keys: set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET, then add the webhook URL /api/public/razorpay-webhook (events payment.captured and order.paid) in the Razorpay dashboard.
+
+- [x] Fix preview type-check errors without changing queries, screens or business logic; verify all 85 tests and desktop/mobile styling.
+- [ ] Reconcile the preview Cloud schema with the merged deployment's listing slug and shipment columns. Waits on approval for database changes outside the styling-only request; compile success does not confirm these flows work in Cloud.

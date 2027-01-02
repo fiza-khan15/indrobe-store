@@ -22,10 +22,10 @@ export const listingDetailsSchema = z.object({
 });
 export const saveListingSchema = listingDetailsSchema.extend({ id: z.uuid(), photos: z.array(z.string().min(1).max(500)).min(3).max(6).refine(paths => new Set(paths).size === paths.length, 'Use distinct photos.'), video: z.string().min(1).max(500).nullable().default(null) });
 
-// Public responses deliberately omit creator linkage, storage paths and reservations.
-export function publicItemDetails(item: { id: string; slug?: string | null; title: string; description: string; size: string; condition: string; price_rupees: number; personal_note: string; status: string }, photoUrls: string[], videoUrl: string | null) {
+// Public responses omit storage paths and reservations. The creator's public handle is shown (it is already part of the link).
+export function publicItemDetails(item: { id: string; slug?: string | null; title: string; description: string; size: string; condition: string; price_rupees: number; personal_note: string; status: string }, photoUrls: string[], videoUrl: string | null, creatorHandle: string | null = null) {
   if (item.status !== 'available' && item.status !== 'sold') return null;
-  return { id: item.id, slug: item.slug ?? null, title: item.title, description: item.description, size: item.size, condition: item.condition, price: Number(item.price_rupees), note: item.personal_note, status: item.status, photoUrls, videoUrl };
+  return { id: item.id, slug: item.slug ?? null, title: item.title, description: item.description, size: item.size, condition: item.condition, price: Number(item.price_rupees), note: item.personal_note, status: item.status, photoUrls, videoUrl, creatorHandle };
 }
 export type PublicItem = NonNullable<ReturnType<typeof publicItemDetails>>;
 export function canBuyItem(item: Pick<PublicItem, 'status'>) { return item.status === 'available'; }

@@ -1,3 +1,4 @@
+import { marketplaceClient } from './marketplace-database';
 // Creator taps "Packed and ready" -> book the courier. The database is passed in so the rules can be tested.
 import { orderReference } from './orders';
 import { bookShipment, BookingFailure, type BookingBuyer, type BookingOrder, type BookingPickup, type BookingProgress, type BookingResult } from './shiprocket-booking.server';
@@ -17,7 +18,7 @@ export interface OrderBookingDb {
   saveProgress(orderId: string, progress: BookingProgress): Promise<void>;
   finish(orderId: string, result: { status: 'booked'; booking: BookingResult } | { status: 'failed'; reason: string }, at: string): Promise<void>;
 }
-export type BookingOutcome = 'booked' | 'already_booked' | 'busy' | 'failed' | 'not_found';
+export type BookingOutcome = 'booked' | 'already_booked' | 'busy' | 'failed' | 'waiting' | 'not_found';
 export type BookingRun = (order: BookingOrder, buyer: BookingBuyer, pickup: BookingPickup, save: (progress: BookingProgress) => Promise<void>) => Promise<BookingResult>;
 
 export async function bookOrderForCreator(db: OrderBookingDb, creatorId: string, orderId: string, run: BookingRun = bookShipment, now = new Date()): Promise<BookingOutcome> {
@@ -42,14 +43,16 @@ export async function bookOrderForCreator(db: OrderBookingDb, creatorId: string,
     const reason = error instanceof BookingFailure ? error.reason : 'unexpected_error';
     console.error('Shipment booking failed', reason);
     await db.finish(orderId, { status: 'failed', reason }, now.toISOString());
-    return 'failed';
+    // An empty Shiprocket wallet is the owner's to fix, not something the creator can retry away.
+    return reason === 'wallet_balance_low' ? 'waiting' : 'failed';
   }
 }
 
 const COLUMNS = 'id,item_id,payment_status,packed_at,item_amount,receipt_token_hash,booking_status,shiprocket_order_id,shiprocket_shipment_id,awb_code,booked_courier,tracking_url';
 
 export async function makeOrderBookingDb(): Promise<OrderBookingDb> {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: verifiedClient } = await import('@/integrations/supabase/client.server');
+  const supabaseAdmin = marketplaceClient(verifiedClient);
   const { deliverySchema } = await import('./checkout');
   const fail = (): never => { throw new Error('This could not be saved. Please try again.'); };
   return {

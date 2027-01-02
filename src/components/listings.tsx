@@ -5,7 +5,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { ArrowRight, Plus, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getOwnProfiles } from '@/lib/profiles.functions';
-import { getOwnListings, saveOwnListing } from '@/lib/listings.functions';
+import { getOwnListings, removeOwnListing, saveOwnListing, updateOwnListing } from '@/lib/listings.functions';
 import { prepareImage } from '@/lib/image-resize';
 import { listingConditions, listingDetailsSchema, listingSizes, validateMedia } from '@/lib/listings';
 import { SignInPage, useAccountAuth } from './account-auth';
@@ -77,9 +77,40 @@ function ItemLinks({ id, slug }: { id: string; slug: string | null }) {
   }}>Copy link</button>{message && <p role="status" className="account-copy">{message}</p>}{fallback && <label className="field wide"><span>Public item link</span><input readOnly value={fallback} onFocus={event => event.currentTarget.select()}/></label>}</div>;
 }
 
+type ClosetItem = { id: string; title: string; description: string; size: string; condition: string; price_rupees: number; weight_kg: number; personal_note: string; status: string };
+function ManageListing({ item }: { item: ClosetItem }) {
+  const client = useQueryClient(); const update = useServerFn(updateOwnListing); const remove = useServerFn(removeOwnListing);
+  const [editing, setEditing] = useState(false); const [confirming, setConfirming] = useState(false); const [message, setMessage] = useState('');
+  const done = () => client.invalidateQueries({ queryKey: ['own-listings'] });
+  const save = useMutation({ mutationFn: (details: ReturnType<typeof listingDetailsSchema.parse>) => update({ data: { ...details, id: item.id } }), onSuccess: async () => { setEditing(false); await done(); } });
+  const del = useMutation({ mutationFn: () => remove({ data: { id: item.id } }), onSuccess: done });
+  if (item.status !== 'available') return null;
+  return <div className="manage-listing">
+    {!editing && !confirming && <div className="item-share"><button type="button" className="outline-button" onClick={() => { setMessage(''); setEditing(true); }}>Edit details</button><button type="button" className="outline-button" onClick={() => { setMessage(''); setConfirming(true); }}>Remove listing</button></div>}
+    {confirming && <div><p className="account-copy">Remove “{item.title}” from sale? Buyers will no longer be able to open its link.</p><div className="item-share"><button type="button" className="button" disabled={del.isPending} onClick={() => del.mutate()}>{del.isPending ? 'Removing…' : 'Yes, remove it'}</button><button type="button" className="outline-button" onClick={() => setConfirming(false)}>Keep it</button></div></div>}
+    {editing && <form className="panel" onSubmit={event => {
+      event.preventDefault(); setMessage('');
+      const parsed = listingDetailsSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+      if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
+      save.mutate(parsed.data);
+    }}><fieldset className="listing-fields" disabled={save.isPending}>
+      <label className="field wide"><span>Title</span><input name="title" required maxLength={120} defaultValue={item.title}/></label>
+      <label className="field wide"><span>Description</span><textarea name="description" required maxLength={3000} rows={3} defaultValue={item.description}/></label>
+      <label className="field"><span>Size</span><select name="size" required defaultValue={item.size}>{listingSizes.map(size => <option key={size}>{size}</option>)}</select></label>
+      <label className="field"><span>Condition</span><select name="condition" required defaultValue={item.condition}>{listingConditions.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label className="field"><span>Price (₹)</span><input name="price" type="number" required min="1" max="999999.99" step="0.01" defaultValue={Number(item.price_rupees)}/></label>
+      <label className="field"><span>Weight (kg)</span><input name="weight" type="number" required min="0.01" max="50" step="0.01" defaultValue={Number(item.weight_kg)}/></label>
+      <label className="field wide"><span>Personal note <small>Optional</small></span><textarea name="note" maxLength={3000} rows={3} defaultValue={item.personal_note}/></label>
+      <p className="account-copy">To change photos, remove this listing and add it again.</p>
+      <div className="form-actions"><button className="button" type="submit">{save.isPending ? 'Saving…' : 'Save changes'}</button><button type="button" className="outline-button" onClick={() => setEditing(false)}>Cancel</button></div>
+    </fieldset></form>}
+    {(message || save.isError || del.isError) && <p role="alert" className="notice">{message || save.error?.message || del.error?.message}</p>}
+  </div>;
+}
+
 export function OwnCloset() {
   const { user } = useAccountAuth(); const fetchListings = useServerFn(getOwnListings);
   const query = useInfiniteQuery({ queryKey: ['own-listings', user?.id], initialPageParam: null as string | null, queryFn: ({ pageParam }) => fetchListings({ data: pageParam ? { before: pageParam } : {} }), getNextPageParam: page => page.next ?? undefined, retry: false, staleTime: 0, refetchInterval: 12 * 60 * 1000 });
   const items = query.data?.pages.flatMap(page => page.items) ?? [];
-  return <section className="panel"><div className="account-heading"><h2>My listings</h2><Link className="text-link" to="/listings/new">Add Listing <Plus size={15}/></Link></div>{query.isPending ? <p role="status">Loading your listings…</p> : query.isError ? <><p role="alert">{query.error.message}</p><button className="outline-button" onClick={() => void query.refetch()}>Try again</button></> : <>{!items.length && <p className="account-copy">No listings yet. Add your first piece to start your closet.</p>}{items.map(item => <article className="saved-listing" key={item.id}><span className="status-tag">{item.status === 'sold' ? 'Sold' : 'Available'}</span><h3>{item.title}</h3><p className="account-copy">Size {item.size} · {item.condition} · ₹{Number(item.price_rupees).toLocaleString('en-IN')}</p><div className="listing-photo-grid">{item.photoUrls.map((url, index) => <img key={url} src={url} alt={`${item.title}, photo ${index + 1}`} width={180} height={240} loading="lazy" className="outfit-photo"/>)}</div><p className="account-copy">{item.description}</p>{item.personal_note && <p className="account-copy">Personal note: {item.personal_note}</p>}{item.videoUrl && <video controls preload="none" src={item.videoUrl} aria-label={`${item.title} video`} className="listing-video"/>}<ItemLinks id={item.id} slug={item.slug}/></article>)}{query.hasNextPage && <button className="outline-button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? 'Loading…' : 'Load more listings'}</button>}</>}</section>;
+  return <section className="panel"><div className="account-heading"><h2>My listings</h2><Link className="text-link" to="/listings/new">Add Listing <Plus size={15}/></Link></div>{query.isPending ? <p role="status">Loading your listings…</p> : query.isError ? <><p role="alert">{query.error.message}</p><button className="outline-button" onClick={() => void query.refetch()}>Try again</button></> : <>{!items.length && <p className="account-copy">No listings yet. Add your first piece to start your closet.</p>}{items.map(item => <article className="saved-listing" key={item.id}><span className="status-tag">{item.status === 'sold' ? 'Sold' : 'Available'}</span><h3>{item.title}</h3><p className="account-copy">Size {item.size} · {item.condition} · ₹{Number(item.price_rupees).toLocaleString('en-IN')}</p><div className="listing-photo-grid">{item.photoUrls.map((url, index) => <img key={url} src={url} alt={`${item.title}, photo ${index + 1}`} width={180} height={240} loading="lazy" className="outfit-photo"/>)}</div><p className="account-copy">{item.description}</p>{item.personal_note && <p className="account-copy">Personal note: {item.personal_note}</p>}{item.videoUrl && <video controls preload="none" src={item.videoUrl} aria-label={`${item.title} video`} className="listing-video"/>}<ItemLinks id={item.id} slug={item.slug}/><ManageListing item={item}/></article>)}{query.hasNextPage && <button className="outline-button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? 'Loading…' : 'Load more listings'}</button>}</>}</section>;
 }

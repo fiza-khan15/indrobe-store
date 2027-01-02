@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { publicItemDetails, saveListingSchema } from './listings';
+import { listingDetailsSchema, publicItemDetails, saveListingSchema } from './listings';
 import { createClient } from '@supabase/supabase-js';
-import type { Database } from '@/integrations/supabase/types';
+import { marketplaceClient, type MarketplaceDatabase } from './marketplace-database';
 
 export const saveOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => saveListingSchema.parse(input)).handler(async ({ context, data }) => {
   const { data: id, error } = await context.supabase.rpc('save_own_listing', { p_id: data.id, p_title: data.title, p_description: data.description, p_size: data.size, p_condition: data.condition, p_price: data.price, p_weight: data.weight, p_photos: data.photos, p_note: data.note, ...(data.video ? { p_video: data.video } : {}) });
@@ -19,7 +19,7 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
   const profile = await context.supabase.from('profiles').select('creator_id').eq('user_id', context.userId).single();
   if (profile.error) throw new Error('Your closet could not be loaded. Please try again.');
   if (!profile.data.creator_id) return { items: [], next: null };
-  let query = context.supabase.from('items').select('id,slug,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
+  let query = marketplaceClient(context.supabase).from('items').select('id,slug,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
   if (data.before) query = query.lt('id', data.before);
   const result = await query;
   if (result.error) throw new Error('Your closet could not be loaded. Please try again.');
@@ -41,7 +41,7 @@ export const getPublicItem = createServerFn({ method: 'GET' })
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
     const url = process.env['SUPABASE_URL'];
     if (!key || !url) throw new Error('This item could not be loaded. Please try again.');
-    const publicClient = createClient<Database>(url, key, {
+    const publicClient = createClient<MarketplaceDatabase>(url, key, {
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
       global: { fetch: (input, init) => {
         const headers = new Headers(init?.headers);
@@ -68,5 +68,24 @@ export const getPublicItem = createServerFn({ method: 'GET' })
       if (!file.signedUrl) throw new Error('This item’s photos could not be loaded. Please try again.');
       return browserUrl ? file.signedUrl.replace(url, browserUrl) : file.signedUrl;
     });
-    return publicItemDetails(item, mediaUrls.slice(0, item.photos.length), item.video_path ? mediaUrls.at(-1) ?? null : null);
+    const owner = await supabaseAdmin.from('items').select('creators(handle)').eq('id', item.id).maybeSingle();
+    const handle = (owner.data?.creators as { handle?: string } | null)?.handle?.replace(/^@/, '').trim() || null;
+    return publicItemDetails(item, mediaUrls.slice(0, item.photos.length), item.video_path ? mediaUrls.at(-1) ?? null : null, handle);
   });
+const editListingSchema = z.object({ id: z.uuid() }).extend(listingDetailsSchema.shape);
+function listingChangeError(error: { code?: string; message?: string }): Error {
+  if (error.message?.includes('LISTING_LOCKED')) return new Error('This piece cannot be changed right now. It may be sold, or a buyer may be checking out. Try again in a few minutes.');
+  if (error.code === '42501' || error.code === 'PGRST301') return new Error('Your sign-in has expired. Please sign in again and try once more.');
+  if (error.code === '23514' || error.code === '22P02' || error.message?.includes('Invalid listing')) return new Error('One of your details is not accepted. Check the size, condition, price and weight.');
+  return new Error('Your change could not be saved. Please try again in a moment.');
+}
+export const updateOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => editListingSchema.parse(input)).handler(async ({ context, data }) => {
+  const { error } = await context.supabase.rpc('update_own_listing', { p_id: data.id, p_title: data.title, p_description: data.description, p_size: data.size, p_condition: data.condition, p_price: data.price, p_weight: data.weight, p_note: data.note });
+  if (error) throw listingChangeError(error);
+  return { ok: true };
+});
+export const removeOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ id: z.uuid() }).parse(input)).handler(async ({ context, data }) => {
+  const { error } = await context.supabase.rpc('remove_own_listing', { p_id: data.id });
+  if (error) throw listingChangeError(error);
+  return { ok: true };
+});

@@ -155,7 +155,6 @@ export type Database = {
           photos: string[]
           price_rupees: number
           size: string
-          slug: string | null
           status: string
           title: string
           updated_at: string
@@ -175,7 +174,6 @@ export type Database = {
           photos?: string[]
           price_rupees: number
           size: string
-          slug: string | null
           status?: string
           title: string
           updated_at?: string
@@ -194,7 +192,6 @@ export type Database = {
           photos?: string[]
           price_rupees?: number
           size?: string
-          slug?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -227,15 +224,6 @@ export type Database = {
           order_status: string | null
           payment_status: string
           payout_status: string
-          packed_at: string | null
-          booking_status: string | null
-          booking_error: string | null
-          shiprocket_order_id: string | null
-          shiprocket_shipment_id: string | null
-          awb_code: string | null
-          booked_courier: string | null
-          tracking_url: string | null
-          booked_at: string | null
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           razorpay_refund_id: string | null
@@ -263,15 +251,6 @@ export type Database = {
           order_status?: string | null
           payment_status?: string
           payout_status?: string
-          packed_at?: string | null
-          booking_status?: string | null
-          booking_error?: string | null
-          shiprocket_order_id?: string | null
-          shiprocket_shipment_id?: string | null
-          awb_code?: string | null
-          booked_courier?: string | null
-          tracking_url?: string | null
-          booked_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null
@@ -298,15 +277,6 @@ export type Database = {
           order_status?: string | null
           payment_status?: string
           payout_status?: string
-          packed_at?: string | null
-          booking_status?: string | null
-          booking_error?: string | null
-          shiprocket_order_id?: string | null
-          shiprocket_shipment_id?: string | null
-          awb_code?: string | null
-          booked_courier?: string | null
-          tracking_url?: string | null
-          booked_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_refund_id?: string | null
@@ -446,6 +416,14 @@ export type Database = {
           p_quote: Json
           p_token_hash: string
         }
+        Returns: undefined
+      }
+      remove_own_listing: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      update_own_listing: {
+        Args: { p_condition: string; p_description: string; p_id: string; p_note: string; p_price: number; p_size: string; p_title: string; p_weight: number }
         Returns: undefined
       }
       save_own_listing: {
