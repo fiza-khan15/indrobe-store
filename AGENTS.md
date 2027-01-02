@@ -50,13 +50,15 @@ use the editor.
 - Creator orders: the account page lists a creator's own paid orders (server checks ownership) with the buyer's parcel address and a Packed and ready button (orders.packed_at). Courier booking is manual for now: the Indrobe owner reads the ready_to_ship view in Supabase and books in Shiprocket. Buyer addresses are shown only to the creator who must ship that piece.
 - Sign-up asks for name, email, password (and the Instagram handle for creators) once; the profile form never repeats them and the server uses the sign-in email. States must be a real Indian state or union territory (src/lib/states.ts), picked from a list or typed. Google/Lovable sign-in buttons were removed because they need Lovable's auth broker.
 - Photos are shrunk in the browser before upload (longest side 1600px, WebP, src/lib/image-resize.ts). Share links are readable names built in the database (items.slug: title, creator handle, month and year; a number only if a name repeats in the same month); old id links redirect to them.
+- Keep the merged deployment's listing/shipment column contract in src/lib/marketplace-database.ts, not generated Cloud types; its client adaptation preserves transport and auth and does not apply missing schema migrations.
 
 ## Shipment booking
 - Tapping "Packed and ready" books Shiprocket (pickup address, order, AWB, pickup request) via `src/lib/order-booking.server.ts` and `src/lib/shiprocket-booking.server.ts`. Steps are saved on the order, so a retry never creates a second Shiprocket order or buys a second AWB.
 - Failures store a short reason in `orders.booking_error` (status code and Shiprocket's short message only; never secrets). The creator can tap again to retry.
 - Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.
 
-- Keep the merged deployment's listing/shipment column contract in src/lib/marketplace-database.ts, not generated Cloud types; its client adaptation preserves transport and auth and does not apply missing schema migrations.
+## Order emails
+- When a payment is confirmed (first time only, in `claim`), `src/lib/order-emails.server.ts` emails the buyer a receipt and the creator a "pack it" note through Resend. Needs runtime variable `RESEND_API_KEY` (Secret); optional `EMAIL_FROM` (default `Indrobe <hello@indrobe.store>`). Without the key it logs and skips. Email failures never affect payment.
 
 ## Editing and removing listings
 - Creators can edit an unsold piece's details (not photos) and remove it, through `update_own_listing` / `remove_own_listing` (migration 0011). Both refuse while a buyer holds the piece in checkout, and refuse sold pieces. Removed pieces get status `removed`, which hides them from the public and from checkout.
