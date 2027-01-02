@@ -55,3 +55,5 @@ use the editor.
 - Tapping "Packed and ready" books Shiprocket (pickup address, order, AWB, pickup request) via `src/lib/order-booking.server.ts` and `src/lib/shiprocket-booking.server.ts`. Steps are saved on the order, so a retry never creates a second Shiprocket order or buys a second AWB.
 - Failures store a short reason in `orders.booking_error` (status code and Shiprocket's short message only; never secrets). The creator can tap again to retry.
 - Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.
+
+- Keep the merged deployment's listing/shipment column contract in src/lib/marketplace-database.ts, not generated Cloud types; its client adaptation preserves transport and auth and does not apply missing schema migrations.

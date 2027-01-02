@@ -1,3 +1,4 @@
+import { marketplaceClient } from './marketplace-database';
 // Creator taps "Packed and ready" -> book the courier. The database is passed in so the rules can be tested.
 import { orderReference } from './orders';
 import { bookShipment, BookingFailure, type BookingBuyer, type BookingOrder, type BookingPickup, type BookingProgress, type BookingResult } from './shiprocket-booking.server';
@@ -49,7 +50,8 @@ export async function bookOrderForCreator(db: OrderBookingDb, creatorId: string,
 const COLUMNS = 'id,item_id,payment_status,packed_at,item_amount,receipt_token_hash,booking_status,shiprocket_order_id,shiprocket_shipment_id,awb_code,booked_courier,tracking_url';
 
 export async function makeOrderBookingDb(): Promise<OrderBookingDb> {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: verifiedClient } = await import('@/integrations/supabase/client.server');
+  const supabaseAdmin = marketplaceClient(verifiedClient);
   const { deliverySchema } = await import('./checkout');
   const fail = (): never => { throw new Error('This could not be saved. Please try again.'); };
   return {

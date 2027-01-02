@@ -1,3 +1,4 @@
+import { marketplaceClient } from './marketplace-database';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { orderReference, type OrderConfirmation } from './orders';
@@ -51,7 +52,8 @@ export const getOrderConfirmation = createServerFn({ method: 'GET' }).inputValid
   privateCheckoutResponse();
   const token = receiptToken(data.orderId);
   if (!token) return null;
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: verifiedClient } = await import('@/integrations/supabase/client.server');
+  const supabaseAdmin = marketplaceClient(verifiedClient);
   const order = await supabaseAdmin.from('orders').select('id,item_id,receipt_token_hash,payment_status,item_amount,shipping_fee,total_amount,shipping_courier,estimated_delivery,buyer_name,buyer_address,delivery_pincode,tracking_url,awb_code').eq('id', data.orderId).maybeSingle();
   if (order.error) throw new Error('Your order could not be loaded. Please try again.');
   if (!order.data || order.data.receipt_token_hash !== await tokenHash(token) || order.data.payment_status !== 'paid') return null;

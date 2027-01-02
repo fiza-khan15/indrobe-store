@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { publicItemDetails, saveListingSchema } from './listings';
 import { createClient } from '@supabase/supabase-js';
-import type { Database } from '@/integrations/supabase/types';
+import { marketplaceClient, type MarketplaceDatabase } from './marketplace-database';
 
 export const saveOwnListing = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => saveListingSchema.parse(input)).handler(async ({ context, data }) => {
   const { data: id, error } = await context.supabase.rpc('save_own_listing', { p_id: data.id, p_title: data.title, p_description: data.description, p_size: data.size, p_condition: data.condition, p_price: data.price, p_weight: data.weight, p_photos: data.photos, p_note: data.note, ...(data.video ? { p_video: data.video } : {}) });
@@ -19,7 +19,7 @@ export const getOwnListings = createServerFn({ method: 'GET' }).middleware([requ
   const profile = await context.supabase.from('profiles').select('creator_id').eq('user_id', context.userId).single();
   if (profile.error) throw new Error('Your closet could not be loaded. Please try again.');
   if (!profile.data.creator_id) return { items: [], next: null };
-  let query = context.supabase.from('items').select('id,slug,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
+  let query = marketplaceClient(context.supabase).from('items').select('id,slug,title,description,size,condition,price_rupees,weight_kg,photos,personal_note,video_path,status').eq('creator_id', profile.data.creator_id).order('id', { ascending: false }).limit(24);
   if (data.before) query = query.lt('id', data.before);
   const result = await query;
   if (result.error) throw new Error('Your closet could not be loaded. Please try again.');
@@ -41,7 +41,7 @@ export const getPublicItem = createServerFn({ method: 'GET' })
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
     const url = process.env['SUPABASE_URL'];
     if (!key || !url) throw new Error('This item could not be loaded. Please try again.');
-    const publicClient = createClient<Database>(url, key, {
+    const publicClient = createClient<MarketplaceDatabase>(url, key, {
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
       global: { fetch: (input, init) => {
         const headers = new Headers(init?.headers);

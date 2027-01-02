@@ -1,3 +1,4 @@
+import { marketplaceClient } from './marketplace-database';
 // A creator's own orders: list the paid orders for their pieces and mark one as packed.
 // The database access is passed in so the ownership rules can be tested without a database.
 import { orderReference } from './orders';
@@ -55,7 +56,8 @@ const ORDER_COLUMNS = 'id,item_id,created_at,packed_at,payment_status,buyer_name
 
 /** The real database behind CreatorOrdersDb (server only; uses the service role after the caller's creator id is verified). */
 export async function makeCreatorOrdersDb(): Promise<CreatorOrdersDb> {
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: verifiedClient } = await import('@/integrations/supabase/client.server');
+  const supabaseAdmin = marketplaceClient(verifiedClient);
   const fail = (): never => { throw new Error('Your orders could not be loaded. Please try again.'); };
   return {
     async creatorItems(creatorId) {
