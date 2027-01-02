@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bookShipment, pickupLocationName, type BookingOrder } from '@/lib/shiprocket-booking.server';
+import { bookShipment, BookingFailure, pickupLocationName, type BookingOrder } from '@/lib/shiprocket-booking.server';
 import { bookOrderForCreator, type BookingRow, type OrderBookingDb } from '@/lib/order-booking.server';
 
 const order: BookingOrder = { id: 'aaaaaaaa-0000-4000-8000-000000000001', reference: 'IND-AAAAAAAA', itemTitle: 'white top', itemAmount: 500, weightKg: 0.4, creatorId: 'c1c1c1c1-0000-4000-8000-000000000001', shiprocketOrderId: null, shiprocketShipmentId: null, awbCode: null, bookedCourier: null };
@@ -81,6 +81,11 @@ describe('Booking for a creator', () => {
   it('does not book twice, and does not run two bookings at once', async () => {
     expect(await bookOrderForCreator(fakeDb({ booking_status: 'booked' }).db, 'me', order.id, good)).toBe('already_booked');
     expect(await bookOrderForCreator(fakeDb({ booking_status: 'booking' }).db, 'me', order.id, good)).toBe('busy');
+  });
+  it('tells the creator we are handling it when the courier wallet is empty', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { db } = fakeDb();
+    expect(await bookOrderForCreator(db, 'me', order.id, async () => { throw new BookingFailure('wallet_balance_low'); })).toBe('waiting');
   });
   it('saves a failure reason and lets the creator try again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});

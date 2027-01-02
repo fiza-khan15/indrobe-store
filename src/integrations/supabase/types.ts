@@ -418,6 +418,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      remove_own_listing: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      update_own_listing: {
+        Args: { p_condition: string; p_description: string; p_id: string; p_note: string; p_price: number; p_size: string; p_title: string; p_weight: number }
+        Returns: undefined
+      }
       save_own_listing: {
         Args: {
           p_condition: string

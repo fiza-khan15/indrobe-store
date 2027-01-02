@@ -18,7 +18,7 @@ export interface OrderBookingDb {
   saveProgress(orderId: string, progress: BookingProgress): Promise<void>;
   finish(orderId: string, result: { status: 'booked'; booking: BookingResult } | { status: 'failed'; reason: string }, at: string): Promise<void>;
 }
-export type BookingOutcome = 'booked' | 'already_booked' | 'busy' | 'failed' | 'not_found';
+export type BookingOutcome = 'booked' | 'already_booked' | 'busy' | 'failed' | 'waiting' | 'not_found';
 export type BookingRun = (order: BookingOrder, buyer: BookingBuyer, pickup: BookingPickup, save: (progress: BookingProgress) => Promise<void>) => Promise<BookingResult>;
 
 export async function bookOrderForCreator(db: OrderBookingDb, creatorId: string, orderId: string, run: BookingRun = bookShipment, now = new Date()): Promise<BookingOutcome> {
@@ -43,7 +43,8 @@ export async function bookOrderForCreator(db: OrderBookingDb, creatorId: string,
     const reason = error instanceof BookingFailure ? error.reason : 'unexpected_error';
     console.error('Shipment booking failed', reason);
     await db.finish(orderId, { status: 'failed', reason }, now.toISOString());
-    return 'failed';
+    // An empty Shiprocket wallet is the owner's to fix, not something the creator can retry away.
+    return reason === 'wallet_balance_low' ? 'waiting' : 'failed';
   }
 }
 

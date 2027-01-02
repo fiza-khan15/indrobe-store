@@ -9,7 +9,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'n
 
 function OrderCard({ order }: { order: CreatorOrder }) {
   const client = useQueryClient(); const pack = useServerFn(markOwnOrderPacked); const [note, setNote] = useState('');
-  const mutation = useMutation({ mutationFn: () => pack({ data: { orderId: order.id } }), onSuccess: result => { setNote(result.booking === 'failed' ? 'We could not book the courier. Please try again in a moment.' : result.booking === 'busy' ? 'Booking is already in progress.' : ''); return client.invalidateQueries({ queryKey: ['own-orders'] }); } });
+  const mutation = useMutation({ mutationFn: () => pack({ data: { orderId: order.id } }), onSuccess: result => { setNote(result.booking === 'failed' ? 'We could not book the courier. Please try again in a moment.' : result.booking === 'waiting' ? 'Your parcel is packed. We are arranging the courier and will book the pickup shortly. You do not need to do anything.' : result.booking === 'busy' ? 'Booking is already in progress.' : ''); return client.invalidateQueries({ queryKey: ['own-orders'] }); } });
   return <article className="account-order">
     <div className="account-heading"><p className="eyebrow">{order.reference} · Ordered {day(order.orderedAt)}</p><span className="status-tag">{!order.packedAt ? 'Needs packing' : order.bookingStatus === 'booked' ? 'Courier booked' : 'Packed, courier not booked'}</span></div>
     <h3 className="account-order-title">{order.itemTitle}</h3>
@@ -21,7 +21,7 @@ function OrderCard({ order }: { order: CreatorOrder }) {
           ? <p className="account-copy">Courier booked{order.courier ? `: ${order.courier}` : ''}. Tracking number {order.awbCode}. The courier will collect the parcel from your pickup address. Keep it packed and ready. {order.trackingUrl && <a className="text-link" href={order.trackingUrl} target="_blank" rel="noreferrer">Track parcel</a>}</p>
           : order.bookingStatus === 'booking'
             ? <p className="account-copy">Booking your courier now. This takes a few seconds.</p>
-            : <><p className="account-copy">{order.bookingStatus === 'failed' ? 'We could not book the courier yet. Tap the button to try again. If it keeps failing, we will book it for you by hand.' : 'Your parcel is packed. The courier has not been booked yet.'}</p><button className="outline-button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'Booking the courier…' : 'Book courier pickup'}</button></>}
+            : <><p className="account-copy">{order.bookingStatus === 'failed' ? 'The courier is not booked yet. Tap the button to try again. If it still does not work, we will book it for you.' : 'Your parcel is packed. The courier has not been booked yet.'}</p><button className="outline-button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? 'Booking the courier…' : 'Book courier pickup'}</button></>}
       {note && <p role="alert" className="notice">{note}</p>}
       {mutation.isError && <p role="alert" className="notice">{mutation.error.message}</p>}
     </div>

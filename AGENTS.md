@@ -57,3 +57,7 @@ use the editor.
 - Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.
 
 - Keep the merged deployment's listing/shipment column contract in src/lib/marketplace-database.ts, not generated Cloud types; its client adaptation preserves transport and auth and does not apply missing schema migrations.
+
+## Editing and removing listings
+- Creators can edit an unsold piece's details (not photos) and remove it, through `update_own_listing` / `remove_own_listing` (migration 0011). Both refuse while a buyer holds the piece in checkout, and refuse sold pieces. Removed pieces get status `removed`, which hides them from the public and from checkout.
+- The item page shows the creator's Instagram handle (already part of the link).
