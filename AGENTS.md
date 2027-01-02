@@ -57,4 +57,4 @@ use the editor.
 - Each booking takes the shipping cost from the Shiprocket wallet. The owner keeps it topped up.
 
 ## Order emails
-- When a payment is confirmed (first time only, in `claim`), `src/lib/order-emails.server.ts` emails the buyer a receipt and the creator a "pack it" note through Resend. Needs runtime variable `RESEND_API_KEY` (Secret); optional `EMAIL_FROM` (default `Indrobe <orders@indrobe.store>`). Without the key it logs and skips. Email failures never affect payment.
+- When a payment is confirmed (first time only, in `claim`), `src/lib/order-emails.server.ts` emails the buyer a receipt and the creator a "pack it" note through Resend. Needs runtime variable `RESEND_API_KEY` (Secret); optional `EMAIL_FROM` (default `Indrobe <hello@indrobe.store>`). Without the key it logs and skips. Email failures never affect payment.

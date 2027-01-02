@@ -44,7 +44,7 @@ export async function sendEmails(emails: Email[], env: { apiKey?: string | undef
     try {
       const response = await request('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: `Bearer ${env.apiKey}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
-        body: JSON.stringify({ from: env.from || 'Indrobe <orders@indrobe.store>', to: [email.to], reply_to: HELP, subject: email.subject, text: email.text, html: email.html }),
+        body: JSON.stringify({ from: env.from || 'Indrobe <hello@indrobe.store>', to: [email.to], reply_to: HELP, subject: email.subject, text: email.text, html: email.html }),
       });
       if (response.ok) sent += 1; else console.error('Order email rejected', response.status);
     } catch { console.error('Order email could not be sent'); }
