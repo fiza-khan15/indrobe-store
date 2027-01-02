@@ -66,3 +66,7 @@ use the editor.
 
 ## Admin page
 - `/admin/orders` is for admins only (database role `admin`, checked on the server for every call). It lists paid orders, retries the courier booking, marks delivered and marks payout sent. Payout details are loaded only for delivered orders with a payout due. Admins are created by adding the user to `user_roles` (role `admin`) in the database.
+
+## Payout encryption
+- Bank account numbers are saved as `enc:v1:...` (AES-GCM) using Worker Secret `PAYOUT_ENCRYPTION_KEY` (a long random text, at least 24 characters; the owner keeps a copy safely: if it is lost, saved bank numbers cannot be read and creators must re-enter them). Code: `src/lib/payout-crypto.server.ts`.
+- If the key is missing, saving bank details is refused (UPI still works) rather than storing the number in plain text. Old plain values still read and are scrambled on the next save. Migration 0012 widened the column limit.

@@ -77,8 +77,8 @@ export async function makeAdminOrdersDb(): Promise<AdminOrdersDb> {
     async payouts(ids) {
       const r = await supabaseAdmin.from('creator_payouts').select('creator_id,method,upi_id,account_holder,bank_name,account_number,ifsc').in('creator_id', ids);
       if (r.error) return fail();
-      const { revealAccountNumber } = await import('./payout-crypto.server');
-      return Promise.all(r.data.map(async p => ({ creatorId: p.creator_id, method: p.method, upiId: p.upi_id, accountHolder: p.account_holder, bankName: p.bank_name, accountNumber: p.account_number ? await revealAccountNumber(p.account_number) : null, ifsc: p.ifsc })));
+      const { tryRevealAccountNumber } = await import('./payout-crypto.server');
+      return Promise.all(r.data.map(async p => ({ creatorId: p.creator_id, method: p.method, upiId: p.upi_id, accountHolder: p.account_holder, bankName: p.bank_name, accountNumber: p.account_number ? (await tryRevealAccountNumber(p.account_number)) ?? '(cannot be read: check PAYOUT_ENCRYPTION_KEY)' : null, ifsc: p.ifsc })));
     },
     async setDelivered(orderId) {
       const r = await supabaseAdmin.from('orders').update({ order_status: 'delivered' }).eq('id', orderId).eq('payment_status', 'paid').in('order_status', ['paid', 'shipped']).not('packed_at', 'is', null).select('id');
